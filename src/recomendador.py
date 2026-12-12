@@ -1,6 +1,15 @@
-from src.peliculas import CATALOGO
 
+from .peliculas import CATALOGO
 
-def recomendar(a, c, t, m):
-    return [nombre for nombre, regla in CATALOGO.items()
-            if regla(a=a, c=c, t=t, m=m)]
+def recomendar_peliculas(a, c, t, m):
+    """
+    Recomienda películas según las preferencias del usuario.
+    """
+
+    recomendaciones = []
+
+    for pelicula, regla in CATALOGO.items():
+        if regla(a, c, t, m):
+            recomendaciones.append(pelicula)
+
+    return recomendaciones
