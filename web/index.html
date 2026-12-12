@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b0a10">
+  <title>Recomendador de películas · Lógica y álgebra de Boole</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/estilos.css">
+</head>
+<body>
+  <a class="salto" href="#contenido">Saltar al contenido</a>
+  <header class="barra">
+    <div class="contenedor barra-interior">
+      <div class="marca">
+        <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="7" r="1.6" fill="currentColor"/><circle cx="12" cy="17" r="1.6" fill="currentColor"/><circle cx="7" cy="12" r="1.6" fill="currentColor"/><circle cx="17" cy="12" r="1.6" fill="currentColor"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/></svg>
+        <span>Recomendador de películas</span>
+      </div>
+      <nav class="menu" aria-label="Secciones">
+        <button data-vista="recomendador" aria-current="page">Recomendador</button>
+        <button data-vista="catalogo">Catálogo y reglas</button>
+        <button data-vista="referencia">Referencia matemática</button>
+      </nav>
+    </div>
+  </header>
+
+  <main id="contenido" class="contenedor">
+    <p id="aviso-error" class="error" role="alert" hidden></p>
+
+    <!-- ===== Recomendador ===== -->
+    <section id="vista-recomendador" class="vista">
+      <div class="portada">
+        <p class="sobretitulo">Matemática Discreta I · ESPOCH · Grupo 4</p>
+        <h1>¿Qué película cumple tus reglas?</h1>
+        <p class="lead">Cada película del catálogo tiene una regla de lógica proposicional. Cambia tus preferencias y mira cómo se evalúa cada regla, primero como lógica y después con álgebra de Boole.</p>
+      </div>
+
+      <div class="preferencias" role="group" aria-label="Tus preferencias">
+        <button type="button" class="pref" role="switch" aria-checked="false" data-campo="accion" data-letra="a">
+          <span class="letra">a</span><span class="pref-texto"><b>Acción</b><small>Me gusta la acción</small></span><span class="estado" aria-hidden="true">F</span>
+        </button>
+        <button type="button" class="pref" role="switch" aria-checked="false" data-campo="ciencia_ficcion" data-letra="c">
+          <span class="letra">c</span><span class="pref-texto"><b>Ciencia ficción</b><small>Me gusta la ciencia ficción</small></span><span class="estado" aria-hidden="true">F</span>
+        </button>
+        <button type="button" class="pref" role="switch" aria-checked="false" data-campo="tolera_terror" data-letra="t">
+          <span class="letra">t</span><span class="pref-texto"><b>Terror</b><small>Tolero el terror</small></span><span class="estado" aria-hidden="true">F</span>
+        </button>
+        <button type="button" class="pref" role="switch" aria-checked="false" data-campo="mayor_edad" data-letra="m">
+          <span class="letra">m</span><span class="pref-texto"><b>Mayoría de edad</b><small>Soy mayor de edad</small></span><span class="estado" aria-hidden="true">F</span>
+        </button>
+      </div>
+
+      <div class="resumen" aria-live="polite">
+        <p id="valoracion" class="valoracion"></p>
+        <p id="conteo" class="conteo"></p>
+      </div>
+
+      <ol id="rejilla" class="rejilla-peliculas"></ol>
+
+      <section class="como" aria-labelledby="como-titulo">
+        <h2 id="como-titulo">Cómo se usa el álgebra de Boole en cada recomendación</h2>
+        <ol class="pasos-como">
+          <li><span class="num">1</span><div><b>Tus respuestas son valores booleanos.</b><p>Cada preferencia es una proposición (a, c, t, m) con valor V o F.</p></div></li>
+          <li><span class="num">2</span><div><b>Cada regla es una expresión lógica.</b><p>Se evalúa con ∧, ∨ y ¬. Si da V, la película se recomienda.</p></div></li>
+          <li><span class="num">3</span><div><b>La misma regla se escribe en el anillo booleano.</b><p>Solo con △ (suma) y ∧ (producto), usando identidades verificadas. Debe dar el mismo resultado.</p></div></li>
+        </ol>
+        <p id="comprobacion" class="comprobacion"></p>
+      </section>
+    </section>
+
+    <!-- ===== Catálogo ===== -->
+    <section id="vista-catalogo" class="vista" hidden>
+      <h2 class="titulo-vista">Catálogo y reglas</h2>
+      <p class="lead">Las nueve películas con su regla lógica y la misma regla escrita en el anillo booleano. Pulsa una fila para ver el detalle.</p>
+      <p id="leyenda" class="leyenda"></p>
+      <div class="tarjeta scroll">
+        <table class="tabla" id="tabla-catalogo">
+          <thead><tr><th>Película</th><th>Regla lógica</th><th>En el anillo booleano</th><th>Forma polinómica</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <p id="nota-repetidas" class="nota"></p>
+    </section>
+
+    <!-- ===== Referencia ===== -->
+    <section id="vista-referencia" class="vista" hidden>
+      <h2 class="titulo-vista">Referencia matemática</h2>
+      <p class="lead">Las operaciones y propiedades que sostienen el recomendador. Todo se calcula con el código del proyecto: <code>generar_tabla_verdad</code>, <code>diferencia_simetrica</code> y <code>conjuncion</code>.</p>
+
+      <h3>Tablas de verdad</h3>
+      <div id="tablas-verdad" class="rejilla-tablas"></div>
+
+      <h3>Anillo booleano ({F, V}, △, ∧)</h3>
+      <p class="nota">La suma del anillo es la diferencia simétrica (△) y el producto es la conjunción (∧). Las reglas se traducen a este anillo.</p>
+      <div id="tablas-anillo" class="rejilla-tablas"></div>
+
+      <h3>Identidades usadas al traducir las reglas</h3>
+      <div class="tarjeta scroll"><table class="tabla" id="tabla-identidades"><thead><tr><th>Operador</th><th>Identidad</th><th>Casos</th><th>Verificada</th><th>Aparece en</th></tr></thead><tbody></tbody></table></div>
+
+      <h3>Propiedades del álgebra de Boole verificadas</h3>
+      <div class="tarjeta scroll"><table class="tabla" id="tabla-propiedades"><thead><tr><th>Propiedad</th><th>Enunciado</th><th>Casos</th><th>Verificada</th></tr></thead><tbody></tbody></table></div>
+    </section>
+  </main>
+
+  <footer class="contenedor pie">Proyecto de Matemática Discreta I · Lógica proposicional y álgebra booleana</footer>
+
+  <dialog id="dialogo" aria-labelledby="dialogo-titulo">
+    <div class="dialogo-cabecera">
+      <div>
+        <p id="dialogo-estado" class="insignia"></p>
+        <h2 id="dialogo-titulo"></h2>
+      </div>
+      <button type="button" id="cerrar" class="cerrar" aria-label="Cerrar">×</button>
+    </div>
+    <div class="subpestanas" role="tablist">
+      <button role="tab" data-tab="logica" aria-selected="true">Lógica</button>
+      <button role="tab" data-tab="algebra" aria-selected="false">Álgebra de Boole</button>
+      <button role="tab" data-tab="tabla" aria-selected="false">Tabla de verdad</button>
+    </div>
+    <div id="dialogo-cuerpo" class="dialogo-cuerpo"></div>
+  </dialog>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

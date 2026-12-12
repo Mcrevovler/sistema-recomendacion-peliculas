@@ -13,3 +13,8 @@ def recomendar_peliculas(a, c, t, m):
             recomendaciones.append(pelicula)
 
     return recomendaciones
+
+
+def recomendar(a, c, t, m):
+    """Devuelve las películas que cumplen las preferencias indicadas."""
+    return recomendar_peliculas(a, c, t, m)
