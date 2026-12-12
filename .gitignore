@@ -64,7 +64,7 @@ db.sqlite3-journal
 
 # Flask stuff:
 instance/
-.webassets-cache
+.assets-cache
 
 # Scrapy stuff:
 .scrapy
@@ -218,3 +218,4 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+FETCH_HEAD
