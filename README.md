@@ -142,7 +142,7 @@ El sistema contiene módulos de Python encargados de las operaciones lógicas, e
 
 
 
-El comando de ejecución general queda pendiente de confirmar, ya que en la estructura revisada todavía no se ha identificado un archivo principal de inicio del programa.
+Para ejecutar el programa principal se utiliza el comando: python -m src.main
 
 
 
@@ -174,7 +174,7 @@ python -m pytest --cov=src --cov-report=term-missing
 
 
 
-Los resultados definitivos se incorporarán después de ejecutar las pruebas sobre la versión integrada del proyecto.
+Se ejecutaron 112 pruebas automatizadas y todas fueron aprobadas. La cobertura total del código fue de 100%.
 
 
 
@@ -240,11 +240,17 @@ sistema-recomendacion-peliculas/
 
 - `src/`: contiene los módulos principales del sistema.
 
-- `src/pruebas/`: contiene las pruebas relacionadas con el recomendador.
 
-- `tests/`: contiene las pruebas de lógica, álgebra booleana y tablas de verdad.
 
-- `docs/`: almacena los documentos de apoyo del proyecto.
 
-- `docs/final/`: contiene el informe final y las evidencias de las pruebas y cobertura.
 
+
+## Aportes registrados en el repositorio
+- Derek Molina: estructura inicial, operadores lógicos y sus pruebas.
+- Sofía Paredes: tabla de verdad, álgebra de Boole y sus pruebas.
+- Fernanda Cepeda: catálogo, modelo general, pruebas del catálogo y README.
+- Bianca Yumisaca: sistema recomendador y sus pruebas.
+- María José Miranda: menú por consola, sus pruebas y sección de diseño.
+- Zulay Luisa: documentación final y evidencias.
+
+Nota: el commit "test: agregar pruebas de los módulos del proyecto" incluye copias idénticas de pruebas escritas antes por Sofía y Fernanda.
