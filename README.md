@@ -65,15 +65,21 @@ python -m pip install -r requirements.txt
 
 El sistema contiene módulos de Python encargados de las operaciones lógicas, el catálogo de películas, la generación de tablas de verdad y las recomendaciones.
 
-Para iniciar la aplicación web, ejecutar:
+**Programa por consola:**
+
+```bash
+python -m src.main
+```
+
+**Aplicación web:**
 
 ```bash
 python app.py
 ```
 
-Después, abrir en el navegador:
+Después, abrir en el navegador: http://127.0.0.1:5000
 
-http://127.0.0.1:5000
+Versión publicada: https://sistema-recomendacion-peliculas-h6km.onrender.com/
 
 ## 6. Aplicación web
 
@@ -107,7 +113,7 @@ Para medir la cobertura del código:
 python -m pytest --cov=src --cov-report=term-missing
 ```
 
-Los resultados deben verificarse ejecutando las pruebas sobre la versión integrada del proyecto.
+Se ejecutaron 162 pruebas automatizadas y todas fueron aprobadas. La cobertura total del código fue de 100%.
 
 ## 8. Estructura de carpetas
 
@@ -123,6 +129,8 @@ sistema-recomendacion-peliculas/
 │   ├── algebra_reglas.py
 │   ├── api.py
 │   ├── logica.py
+│   ├── main.py
+│   ├── modelo_general.py
 │   ├── peliculas.py
 │   ├── propiedades_algebra.py
 │   ├── recomendador.py
@@ -134,7 +142,11 @@ sistema-recomendacion-peliculas/
 │   ├── test_algebra_reglas.py
 │   ├── test_api.py
 │   ├── test_logica.py
+│   ├── test_main.py
+│   ├── test_modelo_general.py
+│   ├── test_peliculas.py
 │   ├── test_propiedades_algebra.py
+│   ├── test_recomendador.py
 │   ├── test_recomendador_catalogo.py
 │   ├── test_reglas_texto.py
 │   └── test_tabla_verdad.py
@@ -145,6 +157,9 @@ sistema-recomendacion-peliculas/
 │   └── app.js
 │
 ├── app.py
+├── experimentos_seccion6.py
+├── verificacion_catalogo_reducido.py
+├── verificacion_codigo_vs_modelo.py
 ├── .coveragerc
 ├── .gitignore
 ├── README.md
@@ -160,3 +175,12 @@ sistema-recomendacion-peliculas/
 - `docs/`: almacena los documentos de apoyo del proyecto.
 - `docs/final/`: contiene el informe final y las evidencias de las pruebas y cobertura.
 - `app.py`: inicia el servidor Flask de la aplicación web.
+
+## 9. Aportes registrados en el repositorio
+
+- Derek Molina: estructura inicial, operadores lógicos y sus pruebas.
+- Sofía Paredes: tabla de verdad, álgebra de Boole, interfaz web y sus pruebas.
+- Fernanda Cepeda: catálogo, modelo general, pruebas del catálogo y README.
+- Bianca Yumisaca: sistema recomendador y sus pruebas.
+- María José Miranda: menú por consola, sus pruebas y sección de diseño.
+- Zulay Luisa: documentación final y evidencias.
