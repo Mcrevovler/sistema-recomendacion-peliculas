@@ -1,0 +1,2053 @@
+% =====================================================================
+%  INFORME TÉCNICO FINAL - ESPOCH - Matemática Discreta I (Grupo 4)
+%  Compilar con pdfLaTeX (Overleaf: Menu > Compiler > pdfLaTeX)
+% =====================================================================
+\documentclass[12pt,a4paper]{article}
+
+% ---------------------------------------------------------------------
+% Codificación, fuentes e idioma
+% ---------------------------------------------------------------------
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,amsthm}
+\usepackage{newtxtext,newtxmath}          % Times New Roman 12 pt (texto y matemáticas)
+\usepackage[scaled=0.85]{beramono}        % fuente monoespaciada para código
+\usepackage[spanish,es-noshorthands,es-tabla]{babel}
+\usepackage{microtype}
+
+% ---------------------------------------------------------------------
+% Página: A4, márgenes sup/inf 2,5 cm, izq 3 cm, der 2,5 cm
+% ---------------------------------------------------------------------
+\usepackage[a4paper,top=2.5cm,bottom=2.5cm,left=3cm,right=2.5cm]{geometry}
+\usepackage{setspace}
+\onehalfspacing                           % interlineado 1,5
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+\emergencystretch=3em
+\pagestyle{plain}                         % número de página centrado al pie (sin superposiciones)
+
+% ---------------------------------------------------------------------
+% Paquetes de contenido
+% ---------------------------------------------------------------------
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{array}
+\usepackage{longtable}
+\usepackage{tabularx}
+\usepackage{booktabs}
+\usepackage{multicol}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage{chngcntr}
+\usepackage{listings}
+\usepackage{caption}
+\usepackage{tikz}
+\usepackage{pgfplots}
+\usetikzlibrary{arrows.meta,positioning,calc,fit,backgrounds}
+\pgfplotsset{compat=1.16}
+\usepackage{url}
+\urlstyle{tt}
+\usepackage[hidelinks]{hyperref}
+
+\setlist{itemsep=2pt,topsep=3pt,parsep=0pt}
+
+% ---------------------------------------------------------------------
+% Títulos de secciones
+% ---------------------------------------------------------------------
+\titleformat{\section}{\normalfont\Large\bfseries}{\thesection.}{0.6em}{}
+\titleformat{\subsection}{\normalfont\large\bfseries}{\thesubsection.}{0.6em}{}
+\titleformat{\paragraph}[runin]{\normalfont\bfseries}{}{0pt}{}
+\titlespacing*{\section}{0pt}{16pt}{6pt}
+\titlespacing*{\subsection}{0pt}{12pt}{4pt}
+\titlespacing*{\paragraph}{0pt}{6pt}{0.6em}
+
+\addto\captionsspanish{%
+  \renewcommand{\contentsname}{Índice}%
+  \renewcommand{\listtablename}{Índice de tablas}%
+  \renewcommand{\listfigurename}{Índice de figuras}%
+  \renewcommand{\tablename}{Tabla}%
+  \renewcommand{\figurename}{Figura}%
+}
+
+% ---------------------------------------------------------------------
+% Leyendas (tablas, figuras y fragmentos de código)
+% ---------------------------------------------------------------------
+\captionsetup{font=small,labelfont=bf,skip=6pt}
+\captionsetup[lstlisting]{labelsep=period,singlelinecheck=false,font=small,labelfont=bf}
+\captionsetup[table]{position=top}
+\captionsetup[longtable]{position=top}
+
+% ---------------------------------------------------------------------
+% Entornos tipo teorema
+% ---------------------------------------------------------------------
+\theoremstyle{definition}
+\newtheorem{definicion}{Definición}[section]
+\newtheorem{ejemplo}{Ejemplo}[section]
+\newtheorem{observacion}{Observación}[section]
+\theoremstyle{plain}
+\newtheorem{proposicion}{Proposición}[section]
+\renewcommand{\qedsymbol}{$\blacksquare$}
+\renewcommand{\proofname}{Demostración}
+
+% ---------------------------------------------------------------------
+% Macros de notación
+% ---------------------------------------------------------------------
+\newcommand{\Rec}{\operatorname{Rec}}
+\newcommand{\Recomendar}{\mathit{Recomendar}}
+\newcommand{\Larga}{\mathit{Larga}}
+\newcommand{\Terror}{\mathit{Terror}}
+\newcommand{\cod}[1]{\path{#1}}                       % identificadores y archivos (con corte de línea)
+\newcommand{\cmd}[1]{\texttt{\detokenize{#1}}}        % comandos y expresiones de código
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
+
+% ---------------------------------------------------------------------
+% Citas en formato APA (autor, año, página) - coinciden con la lista de Referencias
+%   \citep[p.~N]{clave}  ->  (Autor, año, p. N)
+%   \citet[p.~N]{clave}  ->  Autor (año, p. N)
+% ---------------------------------------------------------------------
+\newcommand{\defcite}[3]{%
+  \expandafter\def\csname cA@#1\endcsname{#2}%
+  \expandafter\def\csname cY@#1\endcsname{#3}}
+\defcite{nielsen}{Nielsen}{2025}
+\defcite{usertesting}{UserTesting}{2024}
+\defcite{johnsonbaugh}{Johnsonbaugh}{2005}
+\defcite{epp}{Epp}{2012}
+\defcite{gallian}{Gallian}{2010}
+\defcite{arriondo}{Arriondo et al.}{2025}
+\defcite{chen}{Chen y Sun}{2021}
+\defcite{uta}{Uta et al.}{2024}
+\defcite{chicaiza}{Chicaiza y Valdiviezo-Diaz}{2021}
+\defcite{sommerville}{Sommerville}{2011}
+\newcommand{\citep}[2][]{(\csname cA@#2\endcsname, \csname cY@#2\endcsname\if\relax\detokenize{#1}\relax\else, #1\fi)}
+\newcommand{\citet}[2][]{\csname cA@#2\endcsname{} (\csname cY@#2\endcsname\if\relax\detokenize{#1}\relax\else, #1\fi)}
+
+\newcommand{\artsec}[1]{\par\vspace{0.5em}{\centering\textsc{\small #1}\par}\vspace{0.2em}}
+
+% Fragmentos de código numerados por sección: Fragmento 4.1, 4.2, ...
+\renewcommand{\lstlistingname}{Fragmento}
+\AtBeginDocument{\counterwithin{lstlisting}{section}}
+\renewcommand{\lstlistlistingname}{Índice de fragmentos}
+
+\lstset{
+  language=Python,
+  basicstyle=\ttfamily\footnotesize,
+  keywordstyle=\bfseries,
+  commentstyle=\itshape\color{gray!70!black},
+  stringstyle=\color{black},
+  showstringspaces=false,
+  frame=single,
+  breaklines=true,
+  captionpos=t,
+  columns=fullflexible,
+  keepspaces=true,
+  aboveskip=8pt,
+  belowskip=6pt,
+  inputencoding=utf8,
+  extendedchars=true,
+  literate=
+    {á}{{\'a}}1 {é}{{\'e}}1 {í}{{\'i}}1 {ó}{{\'o}}1 {ú}{{\'u}}1
+    {Á}{{\'A}}1 {É}{{\'E}}1 {Í}{{\'I}}1 {Ó}{{\'O}}1 {Ú}{{\'U}}1
+    {ñ}{{\~n}}1 {Ñ}{{\~N}}1 {ü}{{\"u}}1 {¿}{{?`}}1 {¡}{{!`}}1
+}
+
+% ---------------------------------------------------------------------
+% Bibliografía en estilo IEEE (sin encabezado automático)
+% ---------------------------------------------------------------------
+\makeatletter
+\renewenvironment{thebibliography}[1]
+  {\list{\@biblabel{\@arabic\c@enumiv}}%
+        {\settowidth\labelwidth{\@biblabel{#1}}%
+         \leftmargin\labelwidth
+         \advance\leftmargin\labelsep
+         \usecounter{enumiv}%
+         \let\p@enumiv\@empty
+         \renewcommand\theenumiv{\@arabic\c@enumiv}}%
+   \sloppy
+   \clubpenalty4000 \@clubpenalty\clubpenalty
+   \widowpenalty4000 \sfcode`\.\@m}
+  {\def\@noitemerr{\@latex@error{Empty `thebibliography' environment}\@ehc}\endlist}
+\makeatother
+
+\begin{document}
+
+% =====================================================================
+%  PORTADA
+% =====================================================================
+\begin{titlepage}
+\singlespacing
+\begin{center}
+{\large\bfseries ESCUELA SUPERIOR POLITÉCNICA DE CHIMBORAZO\par}
+\vspace{2pt}
+{\large\bfseries FACULTAD DE INFORMÁTICA Y ELECTRÓNICA\par}
+\vspace{2pt}
+{\large\bfseries CARRERA DE SOFTWARE\par}
+
+\vspace{0.6cm}
+{\LARGE\bfseries INFORME TÉCNICO FINAL\par}
+
+\vspace{0.7cm}
+{\large\bfseries Motor de Recomendación de Películas basado en Lógica Proposicional
+y de Predicados: Evaluación de Reglas mediante Tablas de Verdad y
+Verificación de Consistencia\par}
+
+\vspace{0.4cm}
+{\normalsize\textbf{Línea temática:} Lógica Proposicional de Predicados y Álgebra de Boole\par}
+\vspace{4pt}
+{\normalsize\textbf{Grupo:} 4\par}
+
+\vspace{0.4cm}
+{\normalsize\bfseries Integrantes\par}
+\vspace{4pt}
+{\small\renewcommand{\arraystretch}{1.25}\setlength{\tabcolsep}{4pt}
+\begin{tabular}{|L{3.1cm}|L{4.2cm}|L{6.2cm}|}
+\hline
+\textbf{Integrante} & \textbf{Rol} & \textbf{Correo institucional}\\ \hline
+Sofía Paredes & Líder / Product Owner & \path{andreas.paredes@espoch.edu.ec}\\ \hline
+Fernanda Cepeda & Matemático / Modelador Formal & \path{damaris.cepeda@espoch.edu.ec}\\ \hline
+Derek Molina & Desarrollador de Algoritmos & \path{gustavo.molina@espoch.edu.ec}\\ \hline
+María José Miranda & Desarrollador Full Stack / UI & \path{maria.mirandam@espoch.edu.ec}\\ \hline
+Bianca Yumisaca & QA Engineer / Verificador & \path{bianca.yumisaca@espoch.edu.ec}\\ \hline
+Zulay Luisa & Documentador / DevOps & \path{zulay.luisa@espoch.edu.ec}\\ \hline
+\end{tabular}\par}
+
+\vspace{0.4cm}
+{\normalsize
+\textbf{Docente:} Lcda. Miriam Ávila, Mg.\par
+\vspace{3pt}
+\textbf{Asignatura:} Matemática Discreta I\par
+\vspace{3pt}
+\textbf{Nivel y paralelo:} PAO 3, Paralelo 1\par
+\vspace{3pt}
+\textbf{Período académico:} Septiembre 2026 -- Febrero 2027\par
+\vspace{3pt}
+\textbf{Fecha de entrega:} 13 de diciembre de 2026\par}
+
+\vspace{0.3cm}
+{\normalsize\textbf{Repositorio:}\par}
+{\small\url{https://github.com/Mcrevovler/sistema-recomendacion-peliculas}\par}
+
+\vfill
+{\large\bfseries Riobamba -- Ecuador\par}
+\end{center}
+\end{titlepage}
+
+% =====================================================================
+%  ÍNDICES (numeración romana)
+% =====================================================================
+\pagenumbering{Roman}
+\begingroup
+\singlespacing
+\tableofcontents
+\clearpage
+\listoftables
+\clearpage
+\listoffigures
+\clearpage
+\endgroup
+
+\pagenumbering{arabic}
+\setcounter{page}{1}
+
+% =====================================================================
+%  RESUMEN EJECUTIVO
+% =====================================================================
+\section*{Resumen ejecutivo}
+\addcontentsline{toc}{section}{Resumen ejecutivo}
+
+Actualmente, las plataformas de entretenimiento ofrecen una gran cantidad de películas,
+pero esta variedad también puede dificultar la elección de qué ver. Muchas personas pasan
+varios minutos buscando entre diferentes opciones sin encontrar una película que se ajuste
+a sus gustos. Frente a esta situación, nuestro proyecto consistió en desarrollar un motor de
+recomendación de películas que facilite esta elección mediante condiciones lógicas basadas
+en las preferencias del usuario.
+
+Para desarrollar el sistema se aplicaron conceptos de Matemática Discreta como la lógica
+proposicional, la lógica de predicados sobre dominios finitos y el álgebra de Boole. Se
+utilizaron variables booleanas para representar las preferencias y características de las
+películas, junto con conectores como la conjunción, disyunción, negación, condicional y
+bicondicional. También se emplearon tablas de verdad y operaciones del anillo booleano,
+como la diferencia simétrica ($\oplus$, XOR) y la conjunción ($\land$, AND), para analizar y
+comprobar las reglas del modelo.
+
+La implementación se realizó en Python 3 mediante una estructura modular que separa los
+operadores lógicos, el catálogo, las reglas de recomendación, las tablas de verdad y las
+operaciones algebraicas. El sistema cuenta con un catálogo reducido de nueve películas y un
+catálogo completo de 18 títulos con una interfaz de consola y una aplicación web. Para
+comprobar su funcionamiento se desarrollaron pruebas automatizadas y scripts de verificación
+que comparan los resultados del programa con referencias independientes.
+
+Entre los resultados se verificaron las $1\,048\,576$ valuaciones de la regla general sin
+encontrar discrepancias. Se identificaron y corrigieron errores en dos reglas específicas, se
+comprobaron ocho propiedades del anillo booleano en 36 casos y se alcanzó un 100\,\% de
+cobertura de líneas en los doce módulos de \cod{src/} mediante 162 pruebas automatizadas. Las
+mediciones confirmaron que el tiempo de recomendación crece de manera lineal respecto al
+tamaño del catálogo. El proyecto demuestra cómo los conceptos matemáticos pueden aplicarse
+al desarrollo de una herramienta funcional, comprensible y verificable.
+
+% =====================================================================
+%  1. INTRODUCCIÓN
+% =====================================================================
+\section{Introducción}
+
+\subsection{Contexto y problema}
+
+Actualmente, las plataformas digitales de entretenimiento ofrecen una gran variedad de
+películas y contenidos audiovisuales. Sin embargo, tener tantas opciones no siempre facilita
+la elección. Muchas personas pasan varios minutos recorriendo catálogos y haciendo
+\emph{scrolling} sin decidir qué ver, dedicando más tiempo a buscar que a disfrutar del
+contenido.
+
+Según \citet{nielsen}, los consumidores a nivel mundial dedican un promedio de 14
+minutos a buscar contenido. Por otra parte, una encuesta de \citet{usertesting},
+realizada junto con Talker Research a 2\,000 suscriptores estadounidenses, señala que las
+personas invierten aproximadamente 110 horas al año en esta actividad.
+
+Frente a esta situación, nuestro grupo desarrolla un sistema de recomendación de películas
+que facilite la elección según las preferencias del usuario. Para ello, se trabaja con un
+catálogo reducido de nueve películas sobre cuatro variables booleanas y un modelo general con
+20 variables aplicado a un catálogo completo de 18 películas, mediante reglas lógicas que
+determinan qué títulos cumplen las condiciones establecidas.
+
+El proyecto aplica conceptos de lógica proposicional, como conjunción, disyunción, negación,
+condicional y bicondicional, además de lógica de predicados sobre dominios finitos, tablas de
+verdad y álgebra de Boole para analizar los posibles resultados. De esta manera, se ofrecen
+recomendaciones basadas en condiciones definidas y se comprueba matemáticamente su
+funcionamiento.
+
+\subsection{Justificación}
+
+La idea del proyecto surgió de una situación cotidiana: disponer de muchas opciones de
+entretenimiento y tardar demasiado en decidir qué película ver. Plataformas como Netflix y
+Prime Video ofrecen amplios catálogos que pueden dificultar esta elección.
+
+Por ello, consideramos útil desarrollar una herramienta que facilite la búsqueda de películas
+según las preferencias de cada persona. Elegimos este tema porque se relaciona con nuestra
+vida diaria y permite aplicar los conocimientos de Matemática Discreta a una necesidad real.
+
+Además, la propuesta podría adaptarse a otros ámbitos, como la recomendación de libros.
+Académicamente, permite trabajar con lógica proposicional, predicados y tablas de verdad, e
+incorporar conceptos de la Unidad 4, específicamente el álgebra de Boole mediante operaciones
+XOR y AND y pruebas automatizadas de sus propiedades.
+
+\subsection{Objetivos}
+
+\textbf{Objetivo general.} Desarrollar un sistema de recomendación de películas
+utilizando lógica proposicional y estructuras algebraicas, mediante reglas lógicas, tablas de
+verdad y pruebas automatizadas que permitan verificar las operaciones implementadas.
+
+\textbf{Objetivos específicos} 
+\begin{enumerate}
+  \item Representar las preferencias del usuario y las características de las películas
+        mediante variables proposicionales y reglas lógicas. 
+  \item Comprobar la validez y consistencia de las reglas lógicas mediante procedimientos
+        formales y evaluación de sus posibles interpretaciones. 
+  \item Aplicar los conceptos de la Unidad 4 mediante la implementación del álgebra de Boole
+        y la comprobación de sus propiedades. 
+  \item Desarrollar en Python los módulos de lógica, catálogo de películas, tablas de verdad
+        y álgebra de Boole. 
+  \item Verificar el funcionamiento de los módulos mediante pruebas automatizadas y análisis
+        de cobertura, procurando alcanzar el porcentaje mínimo establecido 
+\end{enumerate}
+
+\subsection{Alcance}
+
+El proyecto contempla un sistema de recomendación basado en reglas lógicas con un modelo
+reducido de nueve películas sobre cuatro variables booleanas gusto por la acción ($a$),
+gusto por la ciencia ficción ($c$), tolerancia al terror ($t$) y mayoría de edad ($m$) y un
+modelo general sobre nueve géneros y preferencia de duración aplicable a un catálogo completo
+de 18 películas.
+
+A partir de estas variables se aplican operaciones de conjunción, disyunción y negación,
+además de condicional y bicondicional en el módulo de lógica proposicional. También incluye la
+generación de tablas de verdad, un módulo de álgebra de Boole con operaciones XOR y AND cuyas
+propiedades se verifican mediante pruebas automatizadas, una interfaz de consola y una
+interfaz web publicada con Flask. Su alcance se limita a catálogos finitos y criterios
+definidos manualmente; no incluye inteligencia artificial, aprendizaje automático, historial
+de visualización ni conexión con plataformas de \emph{streaming}, aunque su estructura podría
+adaptarse a otros sistemas de recomendación.
+
+\subsection{Limitaciones}
+
+El proyecto trabaja con catálogos reducidos nueve películas en el modelo simplificado y 18
+títulos en el catálogo completo del menú y utiliza reglas definidas manualmente. Además, las
+preferencias se representan mediante valores booleanos, lo que limita la variedad e
+intensidad de los gustos que se pueden considerar.
+
+Por otra parte, las tablas de verdad completas generan un crecimiento exponencial de
+combinaciones ($2^n$) al aumentar el número de variables. Finalmente, el sistema no utiliza
+inteligencia artificial ni se conecta con plataformas de \emph{streaming}, por lo que sus
+recomendaciones dependen únicamente de las condiciones lógicas establecidas.
+
+% =====================================================================
+%  2. MARCO MATEMÁTICO DISCRETO
+% =====================================================================
+\section{Marco matemático discreto}
+
+Este capítulo presenta el funcionamiento del motor de recomendación mediante lógica proposicional y de predicados, aplicada a un catálogo finito de películas. También incorpora el anillo booleano de las tablas de verdad para relacionar las propiedades matemáticas con su implementación. Se organiza en siete apartados: notación y definiciones, propiedades utilizadas, proposiciones demostradas, estructura algebraica de la Unidad 4, trabajos relacionados y correspondencia entre el formalismo y el código.
+
+\subsection{Notación y definiciones formales}
+
+La Tabla~\ref{tab:notacion} resume los símbolos utilizados en la formalización del modelo.
+
+\begingroup\small\setstretch{1.05}\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.2}
+\begin{longtable}{|L{3.2cm}|L{11.4cm}|}
+\caption{Notación utilizada}\label{tab:notacion}\\
+\hline \textbf{Símbolo} & \textbf{Significado}\\ \hline
+\endfirsthead
+\hline \textbf{Símbolo} & \textbf{Significado}\\ \hline
+\endhead
+\hline
+\endfoot
+$G_i$ & El usuario prefiere el género $i$ ($i=1,\dots,9$: Acción, Comedia, Drama, Terror,
+Ciencia ficción, Fantasía, Romance, Suspense, Aventuras).\\ \hline
+$g_i$ & La película pertenece al género $i$ (dato del catálogo).\\ \hline
+$L$, $l$ & $L$: el usuario quiere una película larga ($>120$ min). $l$: la película dura más de
+120 min.\\ \hline
+$V_U$, $V_M$, $V$ & Variables del usuario, del catálogo y su unión ($|V|=20$).\\ \hline
+$u$, $m$ & Perfil de usuario y ficha de película, ambos en $\{0,1\}^{10}$.\\ \hline
+$M$, $\Rec(u)$ & Catálogo finito de películas y conjunto de películas recomendadas para el
+perfil $u$.\\ \hline
+$\lnot,\ \land,\ \lor,\ \to,\ \leftrightarrow$ & Negación, conjunción, disyunción, condicional y
+bicondicional.\\ \hline
+$\oplus$ (o $\triangle$) & Disyunción exclusiva (XOR), suma en $\mathbb{Z}_2$ y en el anillo
+booleano.\\ \hline
+$R$, $B_n$ & Regla general de recomendación; conjunto de funciones $\{0,1\}^n\to\{0,1\}$ con
+$n$ variables.\\ \hline
+$S_j$, $f_\varphi$ & $S_j$ ($j=1,\dots,5$): condición de la regla específica $j$; $f_\varphi$:
+función de verdad de la fórmula $\varphi$.\\ \hline
+\end{longtable}
+\endgroup
+
+\begin{definicion}[Variables proposicionales]
+Sean $V_U=\{G_1,\dots,G_9,L\}$ y $V_M=\{g_1,\dots,g_9,l\}$ conjuntos disjuntos de variables
+proposicionales. Se define $V=V_U\cup V_M$. Cada variable representa un enunciado que puede
+ser verdadero o falso \citep[p.~2]{johnsonbaugh}.
+\end{definicion}
+
+\begin{definicion}[Fórmulas]
+El conjunto de fórmulas sobre $V$ es el menor conjunto que contiene todas sus variables y que
+permanece cerrado bajo los conectores $\lnot$, $\land$, $\lor$, $\to$ y $\leftrightarrow$. Es
+decir, si $\varphi$ y $\psi$ son fórmulas, también lo son $\lnot\varphi$,
+$(\varphi\land\psi)$, $(\varphi\lor\psi)$, $(\varphi\to\psi)$ y $(\varphi\leftrightarrow\psi)$.
+\end{definicion}
+
+\begin{definicion}[Valuación]
+Una valuación es una función $v: V\to\{0,1\}$, donde $1$ representa verdadero ($V$) y $0$
+falso ($F$). Su evaluación se extiende a las fórmulas mediante las siguientes reglas:
+\begin{itemize}
+  \item $v(\lnot\varphi)=1-v(\varphi)$.
+  \item $v(\varphi\land\psi)=\min\{v(\varphi),v(\psi)\}$.
+  \item $v(\varphi\lor\psi)=\max\{v(\varphi),v(\psi)\}$.
+  \item $v(\varphi\to\psi)=0$ únicamente cuando $v(\varphi)=1$ y $v(\psi)=0$.
+  \item $v(\varphi\leftrightarrow\psi)=1$ cuando $v(\varphi)=v(\psi)$.
+\end{itemize}
+\end{definicion}
+
+\begin{definicion}[Perfil y ficha]
+Un perfil de usuario es $u=(u_1,\dots,u_{10})\in\{0,1\}^{10}$, cuyos valores representan las
+preferencias $G_1,\dots,G_9$ y $L$. La ficha de una película es
+$m=(m_1,\dots,m_{10})\in\{0,1\}^{10}$, correspondiente a $g_1,\dots,g_9$ y $l$. El par
+$(u,m)$ determina una valuación única de $V$. Para simplificar, se escribe $\varphi(u,m)$ para
+representar el valor de verdad de una fórmula.
+\end{definicion}
+
+\begin{definicion}[Semántica]
+Dos fórmulas $\varphi$ y $\psi$ son equivalentes, $\varphi\equiv\psi$, si tienen el mismo
+valor de verdad en todas las valuaciones \citep[p.~12]{johnsonbaugh}. Una
+fórmula es una tautología si siempre vale $1$; una contradicción si siempre vale $0$; y
+satisfacible si existe al menos una valuación que la hace verdadera. Un conjunto de reglas es
+consistente cuando existe una valuación que hace verdaderas todas sus reglas simultáneamente.
+\end{definicion}
+
+\begin{definicion}[Regla general de recomendación]
+La regla general se define como:
+\[
+R=\bigl[(G_1\land g_1)\lor(G_2\land g_2)\lor\cdots\lor(G_9\land g_9)\bigr]\land(L\leftrightarrow l).
+\]
+Entonces debe existir coincidencia en al menos un género y la preferencia de duración del
+usuario debe coincidir con la duración de la película.
+\end{definicion}
+
+\begin{definicion}[Predicados y cuantificadores]
+Sea $M$ un conjunto finito y no vacío de películas. Para cada género se define un predicado
+$P_i(x)$, que indica si la película $x$ pertenece a ese género. También se define
+$\Larga(x)$, que es verdadero cuando su duración supera los 120 minutos. Así,
+$g_i=P_i(m)$ y $l=\Larga(m)$ \citep[p.~17]{johnsonbaugh}. Como $M$ es finito,
+los cuantificadores pueden expresarse mediante operaciones lógicas:
+\[
+\forall x\,P(x)\equiv\bigwedge_{m\in M}P(m),\qquad
+\exists x\,P(x)\equiv\bigvee_{m\in M}P(m).
+\]
+La regla general puede expresarse mediante predicados como:
+\[
+\Recomendar(x)\iff\Bigl[\bigvee_{i=1}^{9}\bigl(G_i\land P_i(x)\bigr)\Bigr]\land\bigl(L\leftrightarrow\Larga(x)\bigr).
+\]
+\end{definicion}
+
+\begin{definicion}[Conjunto recomendado]
+Para un perfil $u$, el conjunto de películas recomendadas se define como:
+\[
+\Rec(u)=\{m\in M : R(u,m)=1\}.
+\]
+Si $\Rec(u)=\varnothing$, ninguna película del catálogo cumple las condiciones del perfil, lo
+cual equivale a $\forall x\,\lnot\Recomendar(x)$.
+\end{definicion}
+
+\begin{definicion}[Reglas específicas y consistencia]\label{def:reglas}
+Una regla específica $S_j$, con $j=1,\dots,5$, expresa una condición suficiente para
+recomendar una película. Por tanto, cada regla debe cumplir $S_j\to R$ (es decir,
+$S_j\Rightarrow R$), lo que garantiza que ninguna regla específica recomiende una película
+que incumpla la condición general. Además, dos reglas $S_i$ y $S_j$ son mutuamente
+excluyentes cuando $S_i\land S_j$ es una contradicción, por lo que no pueden cumplirse
+simultáneamente.
+\end{definicion}
+
+\paragraph{Ejemplos de aplicación.}\mbox{}
+
+\begin{ejemplo}[Película recomendada]
+Para \emph{Misión Imposible} se tiene $g_1=g_8=g_9=1$ y $l=1$. Si el perfil tiene $G_1=1$ y
+$L=1$, existe coincidencia de género y de duración; luego $R(u,m)=1$ y la película pertenece
+a $\Rec(u)$ (caso CP-01 de la Tabla~\ref{tab:casos}).
+\end{ejemplo}
+
+\begin{ejemplo}[Película no recomendada]
+Para \emph{Titanic} se tiene $g_3=g_7=1$ y $l=1$. Si el usuario tiene $G_7=1$ pero $L=0$, hay
+coincidencia de género mas no de duración; al ser falso el bicondicional, $R(u,m)=0$ y la
+película no se recomienda (CP-02).
+\end{ejemplo}
+
+\begin{ejemplo}[Conteo con una ficha fija]
+Para \emph{Misión Imposible}, con $l=1$ y coincidencia en los géneros 1, 8 o 9, la
+recomendación depende de que $G_1\lor G_8\lor G_9$ sea verdadero. De los $2^9=512$ perfiles
+posibles con $L=1$, solo $2^6=64$ tienen las tres preferencias en falso; así,
+$512-64=448$ perfiles reciben la recomendación (CP-05).
+\end{ejemplo}
+
+\begin{ejemplo}[Predicados y conjunto vacío]
+\emph{Mad Max}, con 120 minutos, no cumple $\Larga(x)$, mientras que \emph{Guardianes de la
+Galaxia}, con 121 minutos, sí lo cumple (CP-09). Si un perfil tiene todas las preferencias de
+género en falso, ninguna película cumple la regla general: $\Rec(u)=\varnothing$ y
+$\forall x\,\lnot\Recomendar(x)$ (CP-10).
+\end{ejemplo}
+
+\subsection{Propiedades invocadas y sus fuentes}
+
+Las propiedades listadas en la Tabla~\ref{tab:propiedades} se utilizan como fundamentos del
+desarrollo matemático; no se vuelven a demostrar individualmente, pues cuentan con respaldo
+bibliográfico directo.
+
+\begingroup\footnotesize\setstretch{1.05}\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.15}
+\begin{longtable}{|L{5.6cm}|L{3.4cm}|L{5.1cm}|}
+\caption{Propiedades invocadas}\label{tab:propiedades}\\
+\hline \textbf{Propiedad} & \textbf{Dónde se usa} & \textbf{Fuente}\\ \hline
+\endfirsthead
+\hline \textbf{Propiedad} & \textbf{Dónde se usa} & \textbf{Fuente}\\ \hline
+\endhead
+\hline
+\endfoot
+Definición de $\land$, $\lor$, $\lnot$ (tablas de verdad) & Def. 2.3; evaluador &
+\citet{johnsonbaugh}, Def. 1.1.3 (p. 3), 1.1.6 (p. 4), 1.1.9 (p. 5)\\ \hline
+Condicional y bicondicional & Def. 2.3 y 2.6 &
+\citet{johnsonbaugh}, Def. 1.2.3 (p. 9) y 1.2.8 (p. 12)\\ \hline
+Equivalencia lógica & Def. 2.5; Prop. 2.4 &
+\citet{johnsonbaugh}, Def. 1.2.10 (p. 12)\\ \hline
+Leyes de De Morgan: $\lnot(p\lor q)\equiv\lnot p\land\lnot q$ y
+$\lnot(p\land q)\equiv\lnot p\lor\lnot q$ & Prop. 2.4 (derivación de $\lor$) &
+\citet{johnsonbaugh}, Ej. 1.2.11 (p. 13)\\ \hline
+$p\to q\equiv\lnot q\to\lnot p$ (contrapositiva) & Tests de equivalencia &
+\citet{johnsonbaugh}, Def. 1.2.16 (p. 14) y Teo. 1.2.18 (p. 15)\\ \hline
+Cuantificadores sobre dominio finito & Def. 2.7 &
+\citet{johnsonbaugh}, Def. 1.3.4 (p. 19) y 1.3.9 (p. 21)\\ \hline
+De Morgan generalizado: $\lnot\forall x\,P(x)\equiv\exists x\,\lnot P(x)$ y
+$\lnot\exists x\,P(x)\equiv\forall x\,\lnot P(x)$ & Consultas $\exists/\forall$ del
+recomendador & \citet{johnsonbaugh}, Teo. 1.3.14 (p. 24)\\ \hline
+Principio de inducción matemática & Prop. 2.1 (si se usa inducción) &
+\citet{johnsonbaugh}, pp. 54--55\\ \hline
+Leyes conmutativas, asociativas, distributivas, de identidad, negación, doble negación,
+idempotencia, absorción y De Morgan & Prop. 2.4 & \citet{epp}, Teorema 2.1.1 (p. 35)\\ \hline
+$p\to q\equiv\lnot p\lor q$ y negación de un condicional & Prop. 2.4 &
+\citet{epp}, pp. 41--42\\ \hline
+Inducción estructural sobre conjuntos definidos recursivamente & Prop. 2.2 &
+\citet{epp}, sección 5.9 (p. 328)\\ \hline
+Definición de álgebra booleana y sus propiedades & Def. 2.10 y 2.11 &
+\citet{epp}, definición (p. 375) y Teorema 6.4.1 (p. 376)\\ \hline
+Definición de anillo, anillo booleano y $\mathbb{Z}_2$ & Def. 2.11, Prop. 2.3 &
+\citet{gallian}, p. 238 ($\mathbb{Z}_n$) y Ejercicio 50 ($a^2=a$), p. 245\\ \hline
+Crecimiento exponencial: $a^n=O(b^n)$ si $a\le b$ & Obs. 2.1; análisis de $2^n$ &
+\citet{arriondo}, sec. 1.3.7 (p. 47) y 1.3.10 (p. 51)\\ \hline
+\end{longtable}
+\endgroup
+
+\subsection{Proposiciones y demostraciones}
+
+\begin{proposicion}[Conteo de la regla general]\label{prop:conteo}
+La regla $R$ es verdadera en exactamente $2(4^9-3^9)=484\,922$ de las
+$2^{20}=1\,048\,576$ valuaciones posibles. Para un solo género, existen $2(4-3)=2$
+valuaciones verdaderas de un total de $16$.
+\end{proposicion}
+\begin{proof}
+Las 20 variables binarias de $V$ generan $2^{20}=1\,048\,576$ valuaciones. Para contar las que
+hacen verdadera a $R$, se analizan sus dos condiciones independientes. Cada par $(G_i,g_i)$
+tiene cuatro combinaciones posibles, pero $G_i\land g_i$ solo es verdadero cuando ambos
+valores son $1$; por tanto, existen 3 combinaciones falsas por cada par. Como hay nueve pares
+independientes, todas las conjunciones son falsas en $3^9$ casos, de modo que la disyunción
+de géneros es verdadera en $4^9-3^9$ combinaciones. Por otro lado, el bicondicional
+$L\leftrightarrow l$ es verdadero cuando ambas variables coinciden: $(0,0)$ o $(1,1)$, lo que
+aporta 2 combinaciones verdaderas. Al utilizar variables disjuntas, por principio
+multiplicativo se obtiene:
+\[
+2(4^9-3^9)=2(262\,144-19\,683)=484\,922.
+\]
+Para un solo género, el mismo razonamiento produce $2(4-3)=2$ valuaciones verdaderas de las
+$2^4=16$ posibles.
+\end{proof}
+
+\begin{proposicion}[Corrección de la evaluación composicional]\label{prop:evaluacion}
+Sea $E(\varphi)$ la función que evalúa una fórmula mediante los operadores \cod{y}, \cod{o},
+\cod{no}, \cod{implica} y \cod{bicond} de \cod{logica.py}. Para cualquier fórmula $\varphi$ y
+valuación $v$, se cumple $E(\varphi)(v)=v(\varphi)$.
+\end{proposicion}
+\begin{proof}
+Se aplica inducción estructural sobre la formación de las fórmulas (Definición~2.2),
+identificando \texttt{True} con $1$ y \texttt{False} con $0$.
+
+\emph{Caso base:} Si $\varphi$ es una variable proposicional $p$, el programa devuelve
+directamente el valor asignado por $v$, por lo que $E(p)(v)=v(p)$.
+
+\emph{Hipótesis inductiva:} Se supone que $E(\alpha)(v)=v(\alpha)$ y $E(\beta)(v)=v(\beta)$
+para dos subfórmulas $\alpha$ y $\beta$.
+
+\emph{Paso inductivo:} Se verifica que los operadores del programa reproducen las reglas de la
+Definición~2.3:
+\begin{itemize}
+  \item \emph{Negación:} \cod{no} invierte el valor recibido, lo que corresponde a
+        $1-v(\alpha)=v(\lnot\alpha)$.
+  \item \emph{Conjunción:} \cod{y} devuelve verdadero únicamente cuando ambos argumentos son
+        verdaderos, coincidiendo con $\min\{v(\alpha),v(\beta)\}=v(\alpha\land\beta)$.
+  \item \emph{Disyunción:} \cod{o} devuelve falso solo cuando ambos argumentos son falsos,
+        coincidiendo con $\max\{v(\alpha),v(\beta)\}=v(\alpha\lor\beta)$.
+  \item \emph{Condicional:} \cod{implica} evalúa \cmd{(not p) or q}, que devuelve falso
+        únicamente cuando el antecedente es verdadero y el consecuente falso, es decir,
+        $v(\alpha\to\beta)$.
+  \item \emph{Bicondicional:} \cod{bicond} evalúa \cmd{p == q}, que devuelve verdadero
+        exactamente cuando ambos valores coinciden, es decir, $v(\alpha\leftrightarrow\beta)$.
+\end{itemize}
+En todos los casos, el resultado coincide con la definición matemática. Por inducción
+estructural, $E(\varphi)(v)=v(\varphi)$ para toda fórmula $\varphi$.
+\end{proof}
+
+\begin{proposicion}[Anillo booleano de las tablas de verdad]\label{prop:anillo}
+El conjunto $(B_n,\oplus,\land)$ es un anillo conmutativo con cero $0$ y unidad $1_n$. Además,
+para todo $f\in B_n$ se cumple $f\land f=f$ y $f\oplus f=0$. Por tanto, $B_n$ es un anillo
+booleano.
+\end{proposicion}
+\begin{proof}
+$B_n$ contiene todas las funciones $f:\{0,1\}^n\to\{0,1\}$, con operaciones definidas punto a
+punto:
+\[
+(f\oplus g)(x)=f(x)\oplus g(x),\qquad (f\land g)(x)=f(x)\land g(x).
+\]
+El conjunto $(B_n,\oplus)$ forma un grupo abeliano: existe cerradura, asociatividad y
+conmutatividad heredadas de $\mathbb{Z}_2$; la función constante $0$ es el elemento neutro y
+cada función es su propio inverso aditivo, porque $0\oplus0=0$ y $1\oplus1=0$, es decir,
+$f\oplus f=0$. La operación $\land$ cumple cerradura, asociatividad y conmutatividad, y su
+elemento unidad es la función constante $1_n$. Además, se cumple la distributividad:
+\[
+f\land(g\oplus h)=(f\land g)\oplus(f\land h),
+\]
+igualdad verificable punto a punto: si $f(x)=0$, ambos lados valen $0$; si $f(x)=1$, ambos
+equivalen a $g(x)\oplus h(x)$. Finalmente, $\land$ es idempotente porque $f\land f=f$.
+Cumplidos los axiomas de anillo conmutativo con unidad y la idempotencia del producto,
+$B_n$ es un anillo booleano. En el proyecto, $\oplus$ se implementa mediante
+\cod{diferencia_simetrica} y $\land$ mediante \cod{conjuncion} en \cod{algebra_booleana.py}.
+\end{proof}
+
+\begin{proposicion}[Representación de los conectores mediante operaciones del anillo booleano]\label{prop:conectores}
+Sean $p,q\in\{0,1\}$ los valores de verdad de dos proposiciones. Los cinco conectores lógicos
+se expresan en el anillo booleano $(B_n,\oplus,\land)$ así:
+\[
+\begin{gathered}
+\lnot p=p\oplus1,\qquad p\land q=p\land q,\qquad p\lor q=p\oplus q\oplus(p\land q),\\
+p\to q=1\oplus p\oplus(p\land q),\qquad p\leftrightarrow q=1\oplus p\oplus q.
+\end{gathered}
+\]
+\end{proposicion}
+\begin{proof}
+Considerando $p,q\in\{0,1\}$ y las operaciones $\oplus$ (XOR) y $\land$ (AND):
+\begin{enumerate}
+  \item \emph{Negación:} Si $p=1$, $1\oplus1=0$; si $p=0$, $0\oplus1=1$. Luego
+        $\lnot p=p\oplus1$.
+  \item \emph{Conjunción:} Es verdadera únicamente cuando ambos valores son $1$, coincidiendo
+        directamente con $p\land q$.
+  \item \emph{Disyunción:} Si solamente uno de los valores es verdadero, $p\oplus q=1$ y
+        $p\land q=0$, por lo que $(p\oplus q)\oplus(p\land q)=1\oplus0=1$. Si ambos son
+        verdaderos, $p\oplus q=0$ y $p\land q=1$, dando $0\oplus1=1$. Si ambos son falsos,
+        las dos operaciones dan $0$, resultando $0$. Luego
+        $p\lor q=p\oplus q\oplus(p\land q)$.
+  \item \emph{Condicional:} Usando $p\to q\equiv\lnot p\lor q$, sustituyendo
+        $\lnot p=p\oplus1$ en la expresión de $\lor$ y simplificando mediante
+        $(p\oplus1)\land q=q\oplus(p\land q)$, se obtiene:
+        \[
+        (p\oplus1)\oplus q\oplus\bigl(q\oplus(p\land q)\bigr)=1\oplus p\oplus(p\land q).
+        \]
+  \item \emph{Bicondicional:} El bicondicional vale $1$ cuando $p=q$ (entonces
+        $p\oplus q=0$) y $0$ cuando $p\neq q$ ($p\oplus q=1$). Por tanto,
+        $p\leftrightarrow q=1\oplus p\oplus q$.
+\end{enumerate}
+\end{proof}
+
+\textbf{Relación con la implementación:} Las funciones \cod{diferencia_simetrica} y
+\cod{conjuncion} en \cod{algebra_booleana.py} implementan $\oplus$ y $\land$, mientras que
+\cod{algebra_reglas.py} traduce las fórmulas del catálogo al anillo
+$(\{F,V\},\triangle,\land)$ (donde $\triangle$ denota $\oplus$ y $V$ corresponde a $1$). Las
+propiedades algebraicas se comprueban con \cod{test_algebra_booleana.py} y
+\cod{test_algebra_reglas.py}.
+
+\subsection{Estructura de la Unidad 4 integrada: el anillo booleano}
+
+La Unidad 4 se incorpora mediante las funciones de verdad, la definición del anillo booleano y
+su implementación en código, permitiendo vincular la teoría algebraica con las reglas del
+recomendador.
+
+\begin{definicion}[Función de verdad y conjunto $B_n$]
+Para una fórmula $\varphi$ con variables $x_1,\dots,x_n$, su función de verdad se define como
+$f_\varphi:\{0,1\}^n\to\{0,1\}$, donde $f_\varphi(a)$ es el valor de $\varphi$ bajo la
+asignación $a$. El conjunto $B_n$ agrupa todas estas funciones con las operaciones punto a
+punto $(f\oplus g)(a)=f(a)\oplus g(a)$ y $(f\land g)(a)=f(a)\land g(a)$. Las funciones
+constantes $0$ y $1_n$ devuelven siempre $0$ y $1$, respectivamente.
+\end{definicion}
+
+\begin{definicion}[Anillo booleano]
+Un anillo booleano es un anillo conmutativo con unidad $(A,+,\cdot)$ en el que se cumple
+$a\cdot a=a$ para todo $a\in A$ \citep[pp.~238 y 245]{gallian}. La
+Proposición~2.3 demuestra que $B_n$ cumple esta definición y la Proposición~2.4 expresa los
+conectores lógicos en dicho anillo. En el código, \cod{algebra_booleana.py} implementa
+\cod{conjuncion} y \cod{diferencia_simetrica} verificando ocho propiedades: para $\oplus$,
+conmutatividad, asociatividad, neutro $F$ e inverso propio; para $\land$, asociatividad,
+distributividad sobre $\oplus$, idempotencia y neutro $V$ (pudiendo incorporarse la
+conmutatividad de $\land$ como prueba adicional).
+\end{definicion}
+
+\begin{observacion}[Costo del método]
+Una fórmula con $n$ variables posee $2^n$ valuaciones posibles, por lo que una tabla de verdad
+completa exige evaluar ese número de asignaciones. Según \citet[pp.~47 y 51]{arriondo}, el crecimiento exponencial supera al de cualquier función
+polinómica, como muestran en la búsqueda exhaustiva de coloraciones de grafos (p.~22). En este
+proyecto se utilizan 20 variables ($2^{20}=1\,048\,576$ evaluaciones), cantidad manejable para
+el tamaño actual, aunque su costo se duplica con cada nueva variable.
+\end{observacion}
+
+\subsection{Trabajos relacionados}
+
+La Tabla~\ref{tab:relacionados} compara este proyecto con tres estudios académicos sobre
+sistemas de recomendación y destaca sus principales diferencias.
+
+\begingroup\footnotesize\setstretch{1.05}\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.15}
+\begin{longtable}{|L{3.1cm}|L{4.0cm}|L{3.5cm}|L{3.8cm}|}
+\caption{Trabajos relacionados y diferencias con el proyecto}\label{tab:relacionados}\\
+\hline \textbf{Trabajo} & \textbf{Aborda} & \textbf{No cubre} & \textbf{Diferencia de este proyecto}\\ \hline
+\endfirsthead
+\hline \textbf{Trabajo} & \textbf{Aborda} & \textbf{No cubre} & \textbf{Diferencia de este proyecto}\\ \hline
+\endhead
+\hline
+\endfoot
+\citet{chen}: recomendador conversacional con grafo de conocimiento y aprendizaje
+por refuerzo &
+Recomienda películas con un grafo de conocimiento (DBpedia), BERT, GPT-2 y política de
+diálogo aprendida; evalúa con Hit, MRR y NDCG en ReDial y TG-ReDial. &
+No formaliza ni verifica reglas: la recomendación sale de modelos entrenados y se mide con
+exactitud estadística. &
+Este proyecto es determinista: la regla $R$ se define lógicamente, se demuestran sus
+propiedades y se contrasta el código con el modelo.\\ \hline
+\citet{uta}: panorama de recomendadores basados en conocimiento &
+Plantea la recomendación como satisfacción de restricciones lógicas, con conflictos y
+diagnósticos; indica que las comprobaciones de consistencia son costosas. &
+No usa tablas de verdad completas ni codifica fórmulas en anillos booleanos, ni demuestra
+propiedades de esa codificación (es una revisión). &
+Aquí la consistencia se analiza con tablas de verdad y con el anillo booleano $B_n$, con
+proposiciones demostradas, pruebas y medición del crecimiento $2^n$.\\ \hline
+\citet{chicaiza}: revisión de recomendadores basados en grafos de
+conocimiento &
+Analiza 38 trabajos, tecnologías (grafos, ontologías, \emph{embeddings}), dominios
+(entretenimiento es el más frecuente) y métricas (precisión y NDCG); propone la
+explicabilidad. &
+No aborda la formalización lógica de reglas ni la verificación de consistencia; es un estudio
+de revisión. &
+El proyecto es explicable por construcción: cada recomendación se justifica con
+$R(u,m)=1$, sin grafo ni aprendizaje automático.\\ \hline
+\end{longtable}
+\endgroup
+
+\subsection{Correspondencia entre formalismo y código}
+
+La Tabla~\ref{tab:correspondencia} relaciona las definiciones y proposiciones matemáticas con
+los módulos de \cod{src/} y las pruebas que verifican su implementación.
+
+\begingroup\footnotesize\setstretch{1.05}\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.15}
+\begin{longtable}{|L{4.2cm}|L{5.6cm}|L{4.2cm}|}
+\caption{Correspondencia entre formalismo, código y pruebas}\label{tab:correspondencia}\\
+\hline \textbf{Elemento formal} & \textbf{Módulo y funciones en \cod{src/}} & \textbf{Prueba o verificación}\\ \hline
+\endfirsthead
+\hline \textbf{Elemento formal} & \textbf{Módulo y funciones en \cod{src/}} & \textbf{Prueba o verificación}\\ \hline
+\endhead
+\hline
+\endfoot
+Def. 2.2 y 2.3: fórmulas, valuación y conectores &
+\cod{logica.py}: \cod{y}, \cod{o}, \cod{no}, \cod{implica}, \cod{bicond} &
+\cod{test_logica.py}; CP-13\\ \hline
+Tabla de verdad de un conector (Algoritmo 3.5) &
+\cod{tabla_verdad.py}: \cod{generar_tabla_verdad} &
+\cod{test_tabla_verdad.py}; CP-13\\ \hline
+Def. 2.4 y 2.6: perfil, ficha y regla general $R$ &
+\cod{modelo_general.py}: \cod{coincide_genero}, \cod{coincide_duracion},
+\cod{recomendar_general} &
+\cod{test_modelo_general.py}; CP-01, CP-02 y CP-05\\ \hline
+Def. 2.7: predicados y cuantificadores &
+\cod{modelo_general.py}: \cod{recomendar_catalogo}; función \cod{cuantificadores()} &
+CP-09 a CP-11\\ \hline
+Def. 2.8: conjunto recomendado $\Rec(u)$ &
+\cod{modelo_general.py}: \cod{recomendar_catalogo}; \cod{recomendador.py}:
+\cod{recomendar_peliculas} (alias \cod{recomendar}) &
+CP-06, CP-10 y CP-12\\ \hline
+Def. 2.9: reglas específicas y consistencia &
+\cod{modelo_general.py}: \cod{regla_1} \ldots{} \cod{regla_5}, \cod{REGLAS},
+\cod{reglas_que_aplican}; \cod{main.py}: \cod{contradicciones()} (opción 5) &
+CP-07 y CP-08; scripts \cod{verificacion_*.py}\\ \hline
+Prop. 2.1: conteo de $R$ en $2^{20}$ valuaciones &
+\cod{modelo_general.py}: \cod{recomendar_general} &
+\cod{verificacion_codigo_vs_modelo.py} (484\,922 con 0 discrepancias); CP-03 y CP-05\\ \hline
+Prop. 2.2: corrección de la evaluación composicional & \cod{logica.py} &
+\cod{test_logica.py}; CP-13\\ \hline
+Def. 2.10, 2.11 y Prop. 2.3: anillo booleano &
+\cod{algebra_booleana.py}: \cod{conjuncion}, \cod{diferencia_simetrica};
+\cod{propiedades_algebra.py} &
+\cod{test_algebra_booleana.py}; CP-14\\ \hline
+Prop. 2.4: conectores en el anillo &
+\cod{logica.py}, \cod{algebra_booleana.py}, \cod{algebra_reglas.py} &
+\cod{test_logica.py}, \cod{test_algebra_booleana.py}, \cod{test_algebra_reglas.py}\\ \hline
+Contraste modelo--código &
+\cod{verificacion_codigo_vs_modelo.py}, \cod{verificacion_catalogo_reducido.py},
+\cod{verificacion_menu_vs_modelo.py} &
+Ejecución desde la raíz del repositorio y \cod{pytest} sobre \cod{tests/}\\ \hline
+\end{longtable}
+\endgroup
+
+Las pruebas automatizadas permiten ejecutar nuevamente las verificaciones para comprobar que
+los cambios no introduzcan errores, lo cual resulta fundamental en las pruebas de regresión
+\citep[p.~210]{sommerville}. Las pruebas de unidad comprueban funciones
+individuales con distintos datos de entrada \citep[p.~211]{sommerville}, como en
+los módulos de la Tabla~\ref{tab:correspondencia}. No obstante, dado que las pruebas muestran
+la presencia de errores pero no demuestran su ausencia total
+\citep[p.~206]{sommerville}, el proyecto las complementa con las demostraciones
+de las Proposiciones 2.1 a 2.4 y la verificación exhaustiva entre modelo y código.
+
+\subsection{Fundamentos de ingeniería de software}
+
+\paragraph{Arquitectura.} El sistema se organiza en capas con dependencias unidireccionales:
+la aplicación usa los módulos del modelo y estos se apoyan en la capa base de operadores
+lógicos (\cod{logica.py}), como se observa en la Figura~\ref{fig:arquitectura}. Esta
+separación facilita localizar cambios y sustituir capas manteniendo su interfaz
+\citep[pp.~157--158]{sommerville}, además de permitir pruebas independientes del
+núcleo.
+
+\paragraph{Paradigma.} Las funciones matemáticas y del motor no almacenan estado interno ni
+modifican sus argumentos; su salida depende únicamente de sus entradas, preservando
+correspondencia directa con las funciones de verdad.
+
+\paragraph{Organización de datos y reglas.} \cod{CATALOGO} y \cod{REGLAS} se estructuran como
+tablas de funciones: agregar una película o regla solo requiere añadir una entrada sin alterar
+los algoritmos de evaluación.
+
+% =====================================================================
+%  3. DISEÑO DE LA SOLUCIÓN
+% =====================================================================
+\section{Diseño de la solución}
+
+\subsection{Arquitectura}
+
+El sistema sigue una arquitectura en tres capas con dependencias en un solo sentido: los
+módulos de aplicación importan a los módulos del modelo y estos importan a la capa base de
+operadores lógicos. Ningún módulo base conoce a las capas superiores, por lo que
+\cod{logica.py} y \cod{algebra_booleana.py} pueden probarse y reutilizarse de forma aislada.
+La Figura~\ref{fig:arquitectura} ilustra esta organización modular:
+
+\paragraph{Capa base (\texttt{logica.py}).} Implementa los cinco conectores: \cod{y}, \cod{o},
+\cod{no}, \cod{implica} y \cod{bicond}.
+
+\paragraph{Módulos del modelo.} \cod{peliculas.py} define el catálogo reducido como
+diccionario de fórmulas; \cod{modelo_general.py} implementa la regla general, las reglas
+específicas 1 a 5 y la evaluación por predicados; \cod{tabla_verdad.py} genera tablas de
+verdad; \cod{algebra_booleana.py}, \cod{algebra_reglas.py} y \cod{propiedades_algebra.py}
+implementan la estructura de anillo booleano; y \cod{reglas_texto.py} representa las fórmulas
+como árboles sintácticos.
+
+\paragraph{Aplicación e interfaz.} \cod{recomendador.py} expone
+\cmd{recomendar_peliculas(a, c, t, m)} (y alias \cod{recomendar}); \cod{main.py} provee el
+menú por consola; \cod{api.py}, \cod{app.py} y \cod{web/} exponen la interfaz web.
+
+\paragraph{Pruebas (\texttt{tests/}).} Verifican todos los módulos con \cod{pytest}.
+
+% ---- Figura 1: arquitectura (TikZ, editable) ----
+\begin{figure}[!htbp]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+  font=\sffamily\scriptsize,
+  mod/.style={draw, rounded corners=3pt, align=center, minimum height=1.05cm, inner sep=3pt},
+  appbox/.style={mod, fill=blue!8, draw=blue!60!black},
+  modbox/.style={mod, fill=green!8, draw=green!40!black},
+  basebox/.style={mod, fill=orange!15, draw=orange!60!black},
+  testbox/.style={mod, fill=gray!12, draw=gray!70},
+  layer/.style={dashed, rounded corners=4pt, inner sep=0pt},
+  arr/.style={-{Stealth[length=2.2mm]}, draw=green!35!black}
+]
+% Capas (rectángulos)
+\draw[layer, draw=blue!60, fill=blue!2] (0,5.9) rectangle (10.3,8.2);
+\node[anchor=north west, text=blue!60!black, font=\sffamily\scriptsize\itshape] at (0.1,8.15) {Capa de aplicación e interfaz};
+\draw[layer, draw=gray, fill=gray!2] (10.8,5.9) rectangle (15.4,8.2);
+\node[anchor=north west, text=gray!70!black, font=\sffamily\scriptsize\itshape] at (10.9,8.15) {Pruebas automatizadas};
+\draw[layer, draw=green!50!black, fill=green!2] (0,2.8) rectangle (15.4,4.9);
+\node[anchor=north west, text=green!40!black, font=\sffamily\scriptsize\itshape] at (0.1,4.85) {Módulos del modelo (src/)};
+\node[anchor=south east, text=green!40!black, font=\sffamily\tiny\itshape] at (15.35,2.83) {(+ algebra\_reglas, propiedades\_algebra, reglas\_texto)};
+\draw[layer, draw=orange!70!black, fill=orange!3] (0,0) rectangle (15.4,1.9);
+\node[anchor=north west, text=orange!60!black, font=\sffamily\scriptsize\itshape] at (0.1,1.85) {Capa base: operadores lógicos};
+
+% Nodos
+\node[appbox, minimum width=3.6cm] (rec) at (2.1,6.8) {\textbf{recomendador.py}\\[1pt]{\ttfamily\tiny recomendar\_peliculas()}};
+\node[appbox, minimum width=3.8cm] (main) at (6.9,6.8) {\textbf{main.py $\cdot$ api.py $\cdot$ app.py}\\[1pt]{\tiny Menú consola e interfaz web}};
+\node[testbox, minimum width=3.9cm] (test) at (13.1,6.8) {\textbf{Pruebas (pytest)}\\[1pt]{\tiny tests/ (162 pruebas, 100\,\%)}};
+
+\node[modbox, minimum width=3.2cm] (pel) at (1.9,3.7) {\textbf{peliculas.py}\\[1pt]{\tiny CATALOGO: nombre $\to$ fórmula}};
+\node[modbox, minimum width=3.4cm] (mg) at (5.6,3.7) {\textbf{modelo\_general.py}\\[1pt]{\tiny regla general $\cdot$ reglas 1--5 $\cdot$ catálogo}};
+\node[modbox, minimum width=3.2cm] (tv) at (9.3,3.7) {\textbf{tabla\_verdad.py}\\[1pt]{\tiny generar\_tabla\_verdad}};
+\node[modbox, minimum width=3.4cm] (ab) at (13.1,3.7) {\textbf{algebra\_booleana.py}\\[1pt]{\tiny conjuncion $\cdot$ dif. simétrica (U4)}};
+
+\node[basebox, minimum width=6.4cm] (log) at (7.7,0.8) {\textbf{logica.py}\\[1pt]{\ttfamily\tiny y $\cdot$ o $\cdot$ no $\cdot$ implica $\cdot$ bicond}};
+
+% Flechas de importación
+\draw[arr] (rec.south) -- (pel.north);
+\draw[arr] (main.south) -- (mg.north);
+\draw[arr] (main.south) -- (ab.north);
+\draw[arr] (pel.south) -- ([xshift=-2.0cm]log.north);
+\draw[arr] (mg.south) -- ([xshift=-0.6cm]log.north);
+\draw[arr] (tv.south) -- ([xshift=1.2cm]log.north);
+\node[font=\sffamily\tiny\itshape, text=green!40!black] at (1.2,5.5) {importa};
+% Flecha de verificación
+\draw[-{Stealth[length=2.2mm]}, dashed, draw=gray!70!black] (test.south) -- node[right, font=\sffamily\tiny\itshape]{verifican} ([xshift=0cm]13.1,4.9);
+\end{tikzpicture}}
+\caption{Arquitectura del sistema. Las flechas indican qué módulo importa a cuál; las pruebas
+verifican todos los módulos.}
+\label{fig:arquitectura}
+\end{figure}
+
+Las decisiones de diseño priorizan que cada fórmula del modelo se lea igual en el código:
+funciones puras sin estado mutable y operadores nombrados explícitamente (\cod{y}, \cod{o},
+\cod{no}), de modo que una regla como $(G_1\land g_1)\land L\land l$ se escribe
+\cmd{y(y(G[0], g[0]), y(L, l))}.
+
+\subsection{Estructuras de datos y su justificación}
+
+La Tabla~\ref{tab:estructuras} justifica la correspondencia entre cada estructura de datos en
+Python y los elementos formales del modelo discreto.
+
+\begingroup\footnotesize\setstretch{1.05}\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.15}
+\begin{longtable}{|L{3.4cm}|L{4.2cm}|L{6.4cm}|}
+\caption{Estructuras de datos y su justificación desde el modelo}\label{tab:estructuras}\\
+\hline \textbf{Estructura} & \textbf{Elemento del modelo} & \textbf{Justificación}\\ \hline
+\endfirsthead
+\hline \textbf{Estructura} & \textbf{Elemento del modelo} & \textbf{Justificación}\\ \hline
+\endhead
+\hline
+\endfoot
+\cod{bool} de Python & Proposición con valor $V$ o $F$ &
+El conjunto $\{V,F\}$ se corresponde con \{\texttt{True}, \texttt{False}\}, sobre el cual se
+definen los conectores.\\ \hline
+\cod{list[bool]} de longitud 9 $(G,g)$ & Vectores de proposiciones $(G_1\ldots G_9)$ y
+$(g_1\ldots g_9)$ &
+Tupla ordenada de proposiciones: el índice $i-1$ guarda $G_i$, y \cmd{zip(G, g)} empareja cada
+preferencia con su género en acceso $O(1)$.\\ \hline
+\cod{dict[str,función]} (\cod{CATALOGO}) & Catálogo reducido: fórmula por película sobre
+$(a,c,t,m)$ &
+Asocia cada título a una fórmula proposicional; añadir una película equivale a insertar una
+entrada sin modificar el algoritmo.\\ \hline
+\cod{dict[str,(list[bool],bool)]} & Dominio $M$ de $\forall x\in M$: cada película es una
+ficha $(g,l)$ &
+Representa cada película mediante sus valores de verdad para evaluar todo el catálogo con una
+sola regla (ventaja descrita en el apartado 6.5 del anteproyecto).\\ \hline
+\cod{list[tuple]} & Filas de una tabla de verdad &
+Conserva el orden $(F,F),(F,V),(V,F),(V,V)$ y permite contrastarlas directamente con las
+tablas del modelo.\\ \hline
+\cod{dict[str,función]} (\cod{REGLAS}) & Conjunto de reglas específicas 1 a 5 &
+Permite iterar sobre las reglas e informar cuáles aplican a una película.\\ \hline
+\end{longtable}
+\endgroup
+
+\subsection{Algoritmos en pseudocódigo}
+
+Los Algoritmos 3.1 a 3.5 formalizan en pseudocódigo las operaciones centrales del motor de
+recomendación y del generador de tablas de verdad.
+
+\paragraph{Algoritmo 3.1: CoincideGenero($G,g$).} Entrada: vectores $G[1..9]$ y $g[1..9]$ de
+booleanos. Salida: $V$ si existe $i$ con $G[i]\land g[i]$; $F$ en caso contrario.
+\begin{enumerate}[nosep]
+  \item si $|G|\neq9$ o $|g|\neq9$: error
+  \item $r\leftarrow F$
+  \item para $i\leftarrow1$ hasta $9$: $r\leftarrow r\lor(G[i]\land g[i])$
+  \item devolver $r$
+\end{enumerate}
+
+\paragraph{Algoritmo 3.2: RecomendarGeneral($G,g,L,l$).} Salida: valor de
+$\bigl[\bigvee_{i=1}^{9}(G_i\land g_i)\bigr]\land(L\leftrightarrow l)$.
+\begin{enumerate}[nosep]
+  \item $A\leftarrow\text{CoincideGenero}(G,g)$
+  \item $B\leftarrow(L\leftrightarrow l)$
+  \item devolver $A\land B$
+\end{enumerate}
+
+\paragraph{Algoritmo 3.3: RecomendarCatalogo($G,L,M$).} Entrada: preferencias $G$ y $L$;
+catálogo $M=\{(\text{nombre},g,l)\}$. Salida: lista de nombres recomendados.
+\begin{enumerate}[nosep]
+  \item $R\leftarrow$ lista vacía
+  \item para cada $(\text{nombre},g,l)$ en $M$: si RecomendarGeneral($G,g,L,l$): agregar
+        nombre a $R$
+  \item devolver $R$
+\end{enumerate}
+
+\paragraph{Algoritmo 3.4: Recomendar($a,c,t,m$) (catálogo reducido).} Salida: lista de nombres
+de películas cuya fórmula en \cod{CATALOGO} evalúa a $V$.
+\begin{enumerate}[nosep]
+  \item $R\leftarrow$ lista vacía
+  \item para cada $(\text{nombre},\text{regla})$ en \cod{CATALOGO}: si
+        $\text{regla}(a,c,t,m)=V$: agregar nombre a $R$
+\end{enumerate}
+
+\paragraph{Algoritmo 3.5: GenerarTablaVerdad($op$).} Entrada: $op\in\{\text{y},\text{o},
+\text{no},\text{implica},\text{bicond}\}$. Salida: lista de filas de la tabla de verdad.
+\begin{enumerate}[nosep]
+  \item si $op$ no es un conector válido: error
+  \item $T\leftarrow$ lista vacía
+  \item si $op=\text{no}$: para $p\in(F,V)$: agregar $(p,\lnot p)$ a $T$
+  \item en otro caso: para $p\in(F,V)$, para $q\in(F,V)$: agregar $(p,q,op(p,q))$ a $T$
+  \item devolver $T$
+\end{enumerate}
+
+\subsection{Complejidad temporal y espacial}
+
+Sea $n$ el número de películas del catálogo y $g=9$ el número de géneros. Cada conector de
+\cod{logica.py} ejecuta un número constante de operaciones, por lo que cuesta $O(1)$.
+
+\begin{itemize}
+  \item \textbf{Algoritmo 3.1:} El ciclo hace exactamente $g$ iteraciones sin salida
+        anticipada, cada una con una conjunción y una disyunción:
+        $T(g)=c\cdot g+d=\Theta(g)$. Emplea un único acumulador: $S=O(1)$.
+  \item \textbf{Algoritmo 3.2:} Suma el costo del Algoritmo 3.1 y un bicondicional:
+        $T(g)=\Theta(g)+O(1)=\Theta(g)$; espacio $O(1)$.
+  \item \textbf{Algoritmo 3.3:} Invoca el Algoritmo 3.2 una vez por película:
+        $T(n,g)=n\cdot\Theta(g)=\Theta(n\cdot g)$. Con $g=9$ constante, se reduce a
+        $\Theta(n)$. El espacio auxiliar corresponde a la lista de salida de $k\le n$
+        elementos: $S=O(k)$.
+  \item \textbf{Algoritmo 3.4:} Cada regla del catálogo reducido posee a lo sumo tres
+        conectores (costo constante $c$). Al recorrer todas las películas sin corte
+        anticipado, mejor, peor y caso promedio coinciden: $T(n)=c\cdot n+d=\Theta(n)$ y
+        $S=O(k)$ con $k\le n$.
+  \item \textbf{Algoritmo 3.5:} Para un conector binario genera $2^2=4$ filas y para la
+        negación $2$, por lo que cuesta $O(1)$. De forma general, una tabla de verdad con $v$
+        variables posee $2^v$ filas y evaluar $\varphi$ por fila cuesta $|\varphi|$,
+        resultando $T(v)=\Theta(2^v\cdot|\varphi|)$ en tiempo y $\Theta(2^v)$ en espacio si
+        se almacena la tabla. Con 20 variables hay $2^{20}=1\,048\,576$ filas, razón por la
+        que el anteproyecto construye tablas sobre subconjuntos de proposiciones.
+\end{itemize}
+
+La Tabla~\ref{tab:complejidad} consolida estas cotas asintóticas, contrastadas empíricamente
+en la Sección~\ref{sec:resultados} (donde la pendiente log-log medida de
+\cmd{recomendar_peliculas()} frente a $n$ fue $0{,}984$, consistente con $\Theta(n)$).
+
+\begin{table}[!htbp]
+\centering
+\small\setstretch{1.05}\renewcommand{\arraystretch}{1.2}
+\caption{Resumen de complejidad}\label{tab:complejidad}
+\begin{tabular}{|L{6.3cm}|L{4.6cm}|L{3.2cm}|}
+\hline \textbf{Algoritmo} & \textbf{Tiempo} & \textbf{Espacio auxiliar}\\ \hline
+3.1 CoincideGenero & $\Theta(g)$ & $O(1)$\\ \hline
+3.2 RecomendarGeneral & $\Theta(g)$ & $O(1)$\\ \hline
+3.3 RecomendarCatalogo & $\Theta(n\cdot g)$, es decir $\Theta(n)$ con $g=9$ & $O(k)$, $k\le n$\\ \hline
+3.4 Recomendar & $\Theta(n)$ & $O(k)$, $k\le n$\\ \hline
+3.5 GenerarTablaVerdad (conectores) & $O(1)$ & $O(1)$\\ \hline
+Tabla de verdad con $v$ variables (método general) & $\Theta(2^v\cdot|\varphi|)$ & $\Theta(2^v)$\\ \hline
+\end{tabular}
+\end{table}
+
+\subsection{Tabla de correspondencia formalismo--software}
+
+La Tabla~\ref{tab:corr_ampliada} amplía la tabla presentada en el anteproyecto incorporando la
+regla general, las reglas específicas corregidas, los predicados, el anillo booleano y la
+verificación de consistencia mediante pruebas y \emph{scripts} externos.
+
+\begingroup\footnotesize\setstretch{1.05}\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.15}
+\begin{longtable}{|L{3.3cm}|L{3.2cm}|L{4.6cm}|L{3.0cm}|}
+\caption{Correspondencia formalismo--software ampliada}\label{tab:corr_ampliada}\\
+\hline \textbf{Formalismo} & \textbf{Notación} & \textbf{Elemento de software} & \textbf{Archivo}\\ \hline
+\endfirsthead
+\hline \textbf{Formalismo} & \textbf{Notación} & \textbf{Elemento de software} & \textbf{Archivo}\\ \hline
+\endhead
+\hline
+\endfoot
+Proposición ($V$ o $F$) & $p,q$ & \cod{bool} (\texttt{True}, \texttt{False}) & Python\\ \hline
+Conjunción, disyunción, negación & $p\land q$, $p\lor q$, $\lnot p$ &
+\cmd{y(p, q)}, \cmd{o(p, q)}, \cmd{no(p)} & \cod{logica.py}\\ \hline
+Condicional, bicondicional & $p\to q$, $p\leftrightarrow q$ &
+\cmd{implica(p, q)}, \cmd{bicond(p, q)} & \cod{logica.py}\\ \hline
+Tabla de verdad de un conector & $2^2$ (o $2^1$) filas & \cmd{generar_tabla_verdad(op)} &
+\cod{tabla_verdad.py}\\ \hline
+Anillo booleano & $\land$, $\oplus$ ($\triangle$) & \cod{conjuncion},
+\cod{diferencia_simetrica} & \cod{algebra_booleana.py}\\ \hline
+Preferencias y géneros & $(G_1\ldots G_9)$, $(g_1\ldots g_9)$ & \cod{G}, \cod{g}:
+\cod{list[bool]} (longitud 9) & \cod{modelo_general.py}\\ \hline
+Duración deseada y real & $L$, $l$ & \cod{L}, \cod{l}: \cod{bool} & \cod{modelo_general.py}\\ \hline
+Coincidencia de género & $\bigvee_i(G_i\land g_i)$ & \cmd{coincide_genero(G, g)} &
+\cod{modelo_general.py}\\ \hline
+Coincidencia de duración & $(L\land l)\lor(\lnot L\land\lnot l)\equiv L\leftrightarrow l$ &
+\cmd{coincide_duracion(L, l)} & \cod{modelo_general.py}\\ \hline
+Regla general & $\Recomendar(p)$ & \cmd{recomendar_general(G, g, L, l)} &
+\cod{modelo_general.py}\\ \hline
+Regla con predicados & $\forall x\in M$ & \cmd{recomendar_catalogo(G, L, catalogo)} &
+\cod{modelo_general.py}\\ \hline
+Reglas específicas 1 a 5 & Regla 1 \ldots{} Regla 5 & \cod{regla_1} \ldots{} \cod{regla_5},
+\cod{REGLAS}, \cod{reglas_que_aplican} & \cod{modelo_general.py}\\ \hline
+Catálogo reducido & Fórmula sobre $(a,c,t,m)$ & \cod{CATALOGO} & \cod{peliculas.py}\\ \hline
+Recomendación catálogo reducido & Películas con fórmula $V$ & \cod{recomendar_peliculas} /
+\cod{recomendar} & \cod{recomendador.py}\\ \hline
+Verificación de consistencia & Reglas 1 a 5 $\Rightarrow\Recomendar(p)$ &
+\cod{test_modelo_general.py} y \emph{scripts} \cod{verificacion_*.py} &
+\cod{tests/}, raíz del repo\\ \hline
+Validación de tablas y operadores & Tablas del modelo & \cod{test_logica.py},
+\cod{test_tabla_verdad.py}, \cod{test_algebra_booleana.py} & \cod{tests/}\\ \hline
+\end{longtable}
+\endgroup
+
+% =====================================================================
+%  4. IMPLEMENTACIÓN
+% =====================================================================
+\section{Implementación}
+
+El sistema se implementó en Python 3 como un paquete \cod{src} de doce módulos, con 473
+sentencias ejecutables y un banco de 162 pruebas automatizadas en la carpeta \cod{tests/}. El
+núcleo matemático ---conectores, reglas, tablas de verdad y álgebra de Boole--- fue escrito
+íntegramente por el grupo sin bibliotecas externas que resuelvan el problema lógico; Flask se
+utiliza únicamente para la interfaz web.
+
+\subsection{Descripción por módulos}
+
+La Tabla~\ref{tab:modulos} relaciona cada módulo con el elemento formal que implementa y con
+la persona responsable según el historial de \emph{commits}, siguiendo las capas de la
+Figura~\ref{fig:arquitectura}.
+
+\begingroup\footnotesize\setstretch{1.05}\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.15}
+\begin{longtable}{|L{3.6cm}|L{1.9cm}|L{6.0cm}|L{2.6cm}|}
+\caption{Módulos del sistema y elemento formal que implementan}\label{tab:modulos}\\
+\hline \textbf{Módulo} & \textbf{Capa} & \textbf{Elemento formal que implementa} & \textbf{Responsable}\\ \hline
+\endfirsthead
+\hline \textbf{Módulo} & \textbf{Capa} & \textbf{Elemento formal que implementa} & \textbf{Responsable}\\ \hline
+\endhead
+\hline
+\endfoot
+\cod{logica.py} & Base & Conectores $\land$, $\lor$, $\lnot$, $\to$ y $\leftrightarrow$ & Derek Molina\\ \hline
+\cod{peliculas.py} & Modelo & Catálogo reducido: una fórmula sobre $(a,c,t,m)$ por película &
+Fernanda Cepeda\\ \hline
+\cod{tabla_verdad.py} & Modelo & Tabla de verdad de cada conector & Sofía Paredes\\ \hline
+\cod{algebra_booleana.py} & Modelo (U4) & Operaciones del anillo booleano: suma $\triangle$
+($\oplus$) y producto $\land$ & Sofía Paredes\\ \hline
+\cod{modelo_general.py} & Modelo & Regla general, reglas específicas 1 a 5 y regla con
+$\forall x\in M$ & Fernanda Cepeda\\ \hline
+\cod{reglas_texto.py} & Modelo & Fórmulas del catálogo como árboles sintácticos & Sofía Paredes\\ \hline
+\cod{algebra_reglas.py} & Modelo (U4) & Traducción de cada regla al anillo
+$(\{F,V\},\triangle,\land)$ y su forma normal algebraica & Sofía Paredes\\ \hline
+\cod{propiedades_algebra.py} & Modelo (U4) & Comprobación exhaustiva de las propiedades del
+anillo & Sofía Paredes\\ \hline
+\cod{recomendador.py} & Aplicación & Filtro del catálogo:
+$\{x\in M:\varphi_x(a,c,t,m)=V\}$ & Bianca Yumisaca\\ \hline
+\cod{main.py} & Aplicación & Menú por consola: modelo de 9 géneros y duración, y modo simple de
+4 preguntas & María José Miranda\\ \hline
+\cod{api.py}, \cod{app.py}, \cod{web/} & Interfaz & Servicio web y página que muestran reglas,
+tablas y álgebra & Sofía Paredes\\ \hline
+\end{longtable}
+\endgroup
+
+\emph{Nota:} La estructura del repositorio, la configuración de pruebas y la integración de
+ramas estuvieron a cargo de Derek Molina; la documentación final, de Zulay Luisa.
+
+Las únicas dependencias externas declaradas son Flask, para la interfaz web, y gunicorn, para
+publicar la aplicación en Render. De la biblioteca estándar de Python se utilizan
+\cod{itertools.product}, para recorrer las $2^n$ interpretaciones de $n$ variables, y
+\cod{functools.reduce}, para encadenar disyunciones. Ninguna de ellas evalúa fórmulas lógicas:
+solo iteran o acumulan valores evaluados por \cod{logica.py}.
+
+\subsection{Fragmentos de código representativos}
+
+Los fragmentos siguientes se extrajeron del repositorio añadiendo comentarios que remiten al
+modelo matemático.
+
+\paragraph{Conectores.} El Fragmento~\ref{lst:conectores} (\cod{src/logica.py}) implementa los
+cinco conectores. El condicional aplica $p\to q\equiv\lnot p\lor q$ y el bicondicional compara
+la igualdad de ambos valores.
+
+\begin{lstlisting}[caption={Conectores lógicos (\texttt{src/logica.py})},label=lst:conectores,float=!htbp]
+def y(p, q):          # p /\ q
+    return p and q
+
+def o(p, q):          # p \/ q
+    return p or q
+
+def no(p):            # ~p
+    return not p
+
+def implica(p, q):    # p -> q === ~p \/ q
+    return (not p) or q
+
+def bicond(p, q):     # p <-> q: V cuando p y q tienen el mismo valor
+    return p == q
+\end{lstlisting}
+
+\paragraph{Catálogo y recomendador.} En el Fragmento~\ref{lst:catalogo} (\cod{src/peliculas.py}
+y \cod{src/recomendador.py}), cada película es una función sobre $(a,c,t,m)$ construida con los
+conectores de \cod{logica.py}. El recomendador implementa el Algoritmo 3.4.
+
+\begin{lstlisting}[caption={Catálogo reducido y recomendador (\texttt{src/peliculas.py}, \texttt{src/recomendador.py})},label=lst:catalogo,float=!htbp]
+# a = accion, c = ciencia ficcion, t = tolera terror, m = mayor de 18
+CATALOGO = {
+    "Matrix":    lambda a, c, t, m: y(o(a, c), m),    # (a \/ c) /\ m
+    "Toy Story": lambda a, c, t, m: y(no(t), no(m)),  # ~t /\ ~m
+    "Alien":     lambda a, c, t, m: y(y(c, t), m),    # (c /\ t) /\ m
+    "Coco":      lambda a, c, t, m: no(t),            # ~t
+    # ... nueve peliculas en total
+}
+
+def recomendar_peliculas(a, c, t, m):
+    recomendaciones = []
+    for pelicula, regla in CATALOGO.items():   # para cada x en M
+        if regla(a, c, t, m):                  # phi_x(a, c, t, m) = V
+            recomendaciones.append(pelicula)
+    return recomendaciones
+\end{lstlisting}
+
+\paragraph{Regla general.} El modelo general del anteproyecto recomienda una película cuando
+coincide al menos un género preferido y la duración es la deseada:
+\begin{equation}\label{eq:regla}
+\Recomendar(x)\iff\Bigl[\bigvee_{i=1}^{9}\bigl(G_i\land g_i\bigr)\Bigr]\land(L\leftrightarrow l).
+\end{equation}
+El Fragmento~\ref{lst:general} (\cod{src/modelo_general.py}) implementa~\eqref{eq:regla}. La
+función \cmd{reduce(o, ..., False)} parte del neutro $F$ de la disyunción y aplica $\lor$ sobre
+los nueve términos $G_i\land g_i$, devolviendo $F$ (sin error) cuando no hay géneros comunes.
+
+\begin{lstlisting}[caption={Regla general de recomendación (\texttt{src/modelo\_general.py})},label=lst:general,float=!htbp]
+def coincide_genero(G, g):
+    _validar(G, g)                                  # |G| = |g| = 9
+    return reduce(o, (y(Gi, gi) for Gi, gi in zip(G, g)), False)
+                                                    # \/ (Gi /\ gi), i = 1..9
+
+def coincide_duracion(L, l):
+    return bicond(L, l)                             # L <-> l
+
+def recomendar_general(G, g, L, l):
+    return y(coincide_genero(G, g), coincide_duracion(L, l))   # (4.1)
+\end{lstlisting}
+
+\paragraph{Integración de la Unidad 4.} El álgebra de Boole se trabaja como el anillo
+$(\{F,V\},\triangle,\land)$, usando las identidades de la Proposición~2.4 expresadas sobre
+$\{F,V\}$:
+\begin{equation}\label{eq:anillo}
+\lnot p=p\triangle V,\qquad p\lor q=(p\triangle q)\triangle(p\land q),\qquad
+p\leftrightarrow q=(p\triangle q)\triangle V.
+\end{equation}
+El Fragmento~\ref{lst:anillo} (\cod{src/algebra_reglas.py}) recorre el árbol sintáctico de cada
+fórmula aplicando~\eqref{eq:anillo}. Previamente, \cmd{verificar_identidades()} las comprueba
+sobre todas las combinaciones de $\{F,V\}$, y \cod{test_algebra_reglas.py} confirma que, para
+las nueve películas, la forma en el anillo y la forma normal algebraica coinciden con
+\cod{CATALOGO} en las $2^4=16$ interpretaciones.
+
+\begin{lstlisting}[caption={Traducción de una regla al anillo booleano (\texttt{src/algebra\_reglas.py})},label=lst:anillo,float=!htbp]
+def a_anillo(formula):
+    if isinstance(formula, str):          # variable proposicional
+        return formula
+    operador, *args = formula
+    if operador == "implica":             # p -> q === ~p \/ q
+        return a_anillo(("o", ("no", args[0]), args[1]))
+    t = [a_anillo(x) for x in args]
+    if operador == "y":                   # p /\ q: producto del anillo
+        return ("and", t[0], t[1])
+    if operador == "no":                  # ~p = p xor V
+        return ("xor", t[0], "V")
+    if operador == "o":                   # p \/ q = (p xor q) xor (p /\ q)
+        return ("xor", ("xor", t[0], t[1]), ("and", t[0], t[1]))
+    if operador == "bicond":              # p <-> q = (p xor q) xor V
+        return ("xor", ("xor", t[0], t[1]), "V")
+    raise ValueError("Operador no válido")
+\end{lstlisting}
+
+\subsection{Decisiones de ingeniería y su justificación}
+
+La Tabla~\ref{tab:decisiones} resume las decisiones arquitectónicas y de diseño tomadas durante
+la implementación frente a las alternativas descartadas.
+
+\begingroup\footnotesize\setstretch{1.05}\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.15}
+\begin{longtable}{|L{4.2cm}|L{3.8cm}|L{6.3cm}|}
+\caption{Decisiones de ingeniería}\label{tab:decisiones}\\
+\hline \textbf{Decisión} & \textbf{Alternativa descartada} & \textbf{Justificación}\\ \hline
+\endfirsthead
+\hline \textbf{Decisión} & \textbf{Alternativa descartada} & \textbf{Justificación}\\ \hline
+\endhead
+\hline
+\endfoot
+Conectores como funciones con los nombres del modelo: \cod{y}, \cod{o}, \cod{no} &
+Operadores nativos \texttt{and}, \texttt{or}, \texttt{not} escritos en las reglas &
+La regla se lee igual en el informe y en el código, y el núcleo lógico queda implementado por
+el grupo.\\ \hline
+Catálogo como diccionario nombre $\to$ fórmula & Cadena de \texttt{if} por película &
+Agregar una película es insertar una entrada sin tocar el algoritmo; así se añadió \emph{Shrek}
+(\emph{commit} \texttt{52ba4be}).\\ \hline
+Dos catálogos: reducido (4 variables) y general (9 géneros y duración) & Un único modelo &
+El reducido tiene $2^4=16$ interpretaciones y admite tablas completas; el general reproduce la
+regla del anteproyecto.\\ \hline
+Las reglas 4 y 5 incluyen la condición $L\leftrightarrow l$ & Reglas 4 y 5 sin condición de
+duración & Así toda regla específica implica $\Recomendar(x)$; en las $2^{20}$ asignaciones no
+hubo ningún caso en contra.\\ \hline
+Fórmulas también como árboles (\cod{reglas_texto.py}) & Escribir el texto de cada fórmula a
+mano & El texto mostrado en la aplicación proviene del mismo árbol que se evalúa, verificado
+frente a \cod{CATALOGO} en las 16 filas.\\ \hline
+El núcleo no importa Flask; \cod{api.py} solo llama al núcleo & Lógica dentro de las rutas web &
+El núcleo se prueba sin interfaz: las 162 pruebas se ejecutan sin abrir la aplicación web.\\ \hline
+\end{longtable}
+\endgroup
+
+\subsection{Dificultades encontradas y cómo se resolvieron}
+
+La mayoría de los inconvenientes surgieron al integrar ramas desarrolladas por los seis
+integrantes en días distintos. La Tabla~\ref{tab:dificultades} resume las siete dificultades y
+su evidencia en el repositorio.
+
+\begingroup\footnotesize\setstretch{1.05}\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.15}
+\begin{longtable}{|L{0.8cm}|L{3.3cm}|L{3.3cm}|L{3.8cm}|L{2.4cm}|}
+\caption{Dificultades y solución aplicada}\label{tab:dificultades}\\
+\hline \textbf{N.º} & \textbf{Dificultad} & \textbf{Efecto} & \textbf{Solución} & \textbf{Evidencia}\\ \hline
+\endfirsthead
+\hline \textbf{N.º} & \textbf{Dificultad} & \textbf{Efecto} & \textbf{Solución} & \textbf{Evidencia}\\ \hline
+\endhead
+\hline
+\endfoot
+1 & La función \cod{recomendar} pasó a llamarse \cod{recomendar_peliculas} & El código con el
+nombre anterior fallaba al importar & Se conservó \cod{recomendar()} como alias que llama a
+\cod{recomendar_peliculas()} & \texttt{639a93f}, \texttt{bc20f5d}\\ \hline
+2 & Quedó una copia de \cod{test_recomendador.py} en \cod{src/pruebas/} & \cod{pytest} halló
+dos módulos homónimos y se detuvo & Se eliminó la copia y \cod{pytest.ini} limita la búsqueda
+a \cod{tests/} & \texttt{46316f5}, \texttt{957cbf5}\\ \hline
+3 & Una rama antigua se actualizó desde GitHub con \emph{squash} & El PR llevaba a \cod{main},
+en un \emph{commit}, cambios ya integrados & Se cerró sin integrar; las ramas nuevas parten de
+\cod{main} actualizado & PR \#10, cerrado\\ \hline
+4 & \cod{main.py} y \cod{test_main.py} se subieron desde la web a \cod{docs/final/} &
+\cmd{python -m src.main} y \cod{pytest} no hallaban los archivos & Se movieron a \cod{src/} y
+\cod{tests/} sin cambiar su contenido & PR \#12, \texttt{c96ca73}\\ \hline
+5 & \cod{README.md} y \cod{requirements.txt} se editaron en dos ramas a la vez & Conflicto
+impedía integrar el PR de la interfaz web & Se integró \cod{main} en la rama y se resolvió
+manualmente & \texttt{0e59fc7}, PR \#14\\ \hline
+6 & \emph{Commits} con correo de ejemplo o autor <<unknown>> & GitHub no los asociaba a la
+cuenta de su autora & Se configuró \cod{user.name} y \cod{user.email} en los \emph{commits}
+siguientes & \texttt{98f020d}, \texttt{bbd746e}\\ \hline
+7 & El menú lee el teclado con \cmd{input()} & Una prueba automática no puede teclear
+respuestas & Entrada inyectable y \emph{monkeypatch} en pruebas & \cod{tests/test_main.py}\\ \hline
+\end{longtable}
+\endgroup
+
+\paragraph{Conflicto entre documentación e interfaz web (dificultad 5).} La rama de la
+interfaz web había reescrito \cod{README.md} con otra numeración antes de integrarse la
+documentación final (PR \#13). En \cod{requirements.txt} se tomó la unión de ambas listas; en
+\cod{README.md} se conservó el texto de \cod{main}, se añadió la sección de la aplicación web
+y se completó la estructura de carpetas, validando luego las 162 pruebas al 100\,\% de
+cobertura.
+
+\paragraph{Pruebas del menú por consola (dificultad 7).} Las funciones de \cod{main.py}
+reciben la función de entrada como parámetro (con \cod{_entrada} por defecto llamando a
+\cmd{input()}). En \cod{test_main.py}, \emph{monkeypatch} sustituye \cmd{input} por respuestas
+predefinidas, permitiendo que 66 pruebas recorran todo el menú sin interacción manual.
+
+\subsection{Estado final de la implementación}
+
+Al cierre, el repositorio registra 47 \emph{commits} distribuidos entre los seis integrantes y
+12 \emph{pull requests} integrados desde ramas \cod{feature/*}. El comando
+\cmd{python -m pytest} ejecuta 162 pruebas con 100\,\% de cobertura sobre las 473 sentencias
+de los doce módulos de \cod{src/}, superando el 70\,\% exigido, y
+\cod{verificacion_codigo_vs_modelo.py} no halla discrepancias frente a la referencia
+independiente en las $2^{20}=1\,048\,576$ asignaciones.
+
+% =====================================================================
+%  5. VERIFICACIÓN Y PRUEBAS
+% =====================================================================
+\section{Verificación y pruebas}
+
+\subsection{Estrategia de pruebas}
+
+La verificación comprueba que el programa se comporta igual que el modelo formal y no solo que
+se ejecuta sin errores. Se aplicaron tres niveles con \cod{pytest}:
+\begin{enumerate}
+  \item \textbf{Pruebas unitarias:} conectores de \cod{logica.py}, generador de tablas de
+        verdad (Algoritmo 3.5) y propiedades del anillo booleano.
+  \item \textbf{Casos derivados del modelo:} Algoritmos 3.1 a 3.4, las cinco reglas
+        específicas, predicados, árboles sintácticos, aplicación web y menú por consola
+        (\cod{src/main.py}).
+  \item \textbf{Verificación exhaustiva contra referencias independientes:} \emph{scripts}
+        escritos con operadores nativos de Python (\texttt{and}, \texttt{or}, \texttt{not},
+        \texttt{==}) sin usar \cod{logica.py}.
+\end{enumerate}
+
+Las salidas esperadas se calcularon desde las definiciones del anteproyecto y no desde el
+código, para evitar validar el programa contra sí mismo. Los casos se clasificaron en típicos,
+frontera (falla una sola condición) y extremos matemáticamente significativos (ningún género,
+reglas simultáneas, duración de 120 y 121 minutos). El banco base de 112 pruebas (40 del
+núcleo inicial y 72 de la interfaz de consola y flujo principal) se amplió con 50 pruebas
+adicionales para la traducción algebraica de reglas, representación textual e interfaz web,
+totalizando 162 pruebas automatizadas ejecutables mediante \cmd{python -m pytest}.
+
+\subsection{Casos derivados del modelo}
+
+\paragraph{Primer caso: ejemplo mínimo del anteproyecto.} El primer caso automatizado
+ejecutado fue el ejemplo 4 de la Tabla 1 del anteproyecto (CP-01). Para \emph{Misión
+Imposible} ($g_1=g_8=g_9=V$, $l=V$) y un usuario con $G_1=V$ y $L=V$, el género coincide
+porque $(G_1\land g_1)=V$, la duración coincide porque $L\leftrightarrow l=(V\leftrightarrow V)=V$,
+y por tanto $\Recomendar(x)=V\land V=V$. La prueba \cod{test_ejemplo_4_se_recomienda} confirma
+este resultado en \cod{recomendar_general}.
+
+La Tabla~\ref{tab:casos} detalla los 15 casos de prueba derivados del modelo.
+
+\begingroup\footnotesize\setstretch{1.0}\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.12}
+\begin{longtable}{|L{1.15cm}|L{2.9cm}|L{3.8cm}|L{4.0cm}|L{1.7cm}|}
+\caption{Casos de prueba derivados del modelo}\label{tab:casos}\\
+\hline \textbf{ID} & \textbf{Elemento} & \textbf{Entrada} & \textbf{Salida esperada} & \textbf{Resultado}\\ \hline
+\endfirsthead
+\hline \textbf{ID} & \textbf{Elemento} & \textbf{Entrada} & \textbf{Salida esperada} & \textbf{Resultado}\\ \hline
+\endhead
+\hline
+\endfoot
+CP-01 & Alg. 3.2, típico & $G_1=V$, $L=V$ / \emph{Misión Imposible}: $g_1=g_8=g_9=V$, $l=V$ &
+Género $V$, duración $V$: se recomienda & Aprobada\\ \hline
+CP-02 & Alg. 3.2, frontera & Ej.~5: $G_2=V$, $L=F$ / \emph{Misión Imposible}. Ej.~6: $G_7=V$,
+$L=F$ / \emph{Titanic} ($g_3=g_7=V$, $l=V$) & Ej.~5: género $F$, duración $F$. Ej.~6: género
+$V$, duración $F$. Ninguno se recomienda & Aprobada\\ \hline
+CP-03 & Prop. 2.1 & 16 combinaciones de $(G_1,g_1,L,l)$ & Solo 2 son $V$: $(V,V,V,V)$ y
+$(V,V,F,F)$ & Aprobada\\ \hline
+CP-04 & Tabla 2 (ant.) & \cmd{tabla_pq()}: 8 filas de $(G_1,G_2,L)$ con $p=G_1\land L$ y
+$q=(G_1\lor G_2)\land\lnot L$ & $p$ es $V$ en filas 1 y 3; $q$ en filas 2, 4 y 6 & Aprobada\\ \hline
+CP-05 & Alg. 3.2, extremo & Los $2^9$ vectores $G$ con $L=V$ frente a \emph{Misión Imposible} &
+448 usuarios reciben la película ($2^9-2^6$) & Aprobada\\ \hline
+CP-06 & Alg. 3.3 & Catálogo \{\emph{Misión Imposible}, \emph{Titanic}\} con $L=V$ y
+$G=\{1\}$; $G=\{1,7\}$; $G=\{2\}$. Catálogo vacío; longitud 8 & [\emph{Misión Imposible}];
+ambas; lista vacía. Lista vacía; error \texttt{ValueError} & Aprobada\\ \hline
+CP-07 & Reglas 1 a 5 & Toda asignación que cumple la regla específica; Reglas 4 y 5 con
+$(L,l)=(V,F),(V,V),(F,F)$ & También cumple la regla general (5 pruebas); Reglas 4 y 5: $F$,
+$V$, $V$ & Aprobada\\ \hline
+CP-08 & Reglas simultáneas & $G=g=\{1,2\}$ con $L=l=V$; con $L=l=F$; y $G=\{3\}$ & Reglas 1 y
+4; reglas 2 y 4; ninguna & Aprobada\\ \hline
+CP-09 & Predicado $\Larga(x)$, frontera & \emph{Mad Max} (120 min) y \emph{Guardianes de la
+Galaxia} (121 min) & 120 min no es larga (solo con $L=F$); 121 min sí lo es & Aprobada\\ \hline
+CP-10 & $\forall x\,\lnot\Recomendar(x)$, extremo & Todas las $G_i=F$, con $L=V$ y $L=F$, sobre
+las 18 películas & Lista vacía; el menú avisa que no hay coincidencias & Aprobada\\ \hline
+CP-11 & Predicados $\exists x$ & \cmd{cuantificadores()} sobre el catálogo; catálogo con una
+película de terror corta & Los 10 cuantificadores son $V$;
+$\exists x\,(\Terror(x)\land\Larga(x))=F$ & Aprobada\\ \hline
+CP-12 & Alg. 3.4 & $(a,c,t,m)=(V,F,F,V)$; $(F,F,V,F)$; $(F,V,F,F)$ & \emph{Matrix} y \emph{John
+Wick}; ninguna; \emph{Interstellar} y \emph{Toy Story} & Aprobada\\ \hline
+CP-13 & Conectores y Alg. 3.5 & \cod{y}, \cod{o}, \cod{no}, \cod{implica}, \cod{bicond} y
+\cod{generar_tabla_verdad}; operación inválida & Coinciden con las tablas de verdad; operación
+inválida lanza \texttt{ValueError} & Aprobada\\ \hline
+CP-14 & Álgebra de Boole & XOR: conmutativa, asociativa, neutro $F$, inverso propio. AND:
+asociativa, distributiva, idempotente, neutro $V$ & Se cumplen las 8 propiedades en todas las
+combinaciones & Aprobada\\ \hline
+CP-15 & Menú (\cod{src/main.py}) & Respuestas inválidas (<<talvez>>, opción 9); entrada
+interrumpida (Ctrl+C o EOF) & Se repite la pregunta; el programa termina con mensaje, sin error &
+Aprobada\\ \hline
+\end{longtable}
+\endgroup
+
+\paragraph{Verificación de consistencia entre reglas.} Las premisas de la Regla 1 (exige $L$) y
+de la Regla 2 (exige $\lnot L$) nunca son verdaderas simultáneamente, por lo que son
+mutuamente excluyentes. Todas las reglas concluyen en recomendar y cada una implica la regla
+general: en las $2^{20}$ asignaciones ninguna regla específica se cumple sin que se cumpla
+$\Recomendar(x)$, por lo que el conjunto es satisfacible. El menú implementa esta comprobación
+en la opción 5 mediante \cmd{contradicciones()}, que devuelve una lista vacía.
+
+\subsection{Verificación de que la implementación respeta el modelo}
+
+\paragraph{a) Verificación semi-formal por correspondencia estructural.} La
+Tabla~\ref{tab:corr_ampliada} asocia cada símbolo lógico con una función de \cod{logica.py}. Se
+comprobó que \cod{y}, \cod{o}, \cod{no}, \cod{implica} y \cod{bicond} reproducen la tabla de
+verdad de su operador en todas sus filas (4, 4, 2, 4 y 4). Como las reglas se construyen por
+composición de estas funciones, la evaluación es correcta por inducción estructural
+(Proposición 2.2). Además, $(L\land l)\lor(\lnot L\land\lnot l)\equiv L\leftrightarrow l$ se
+verificó en las 4 combinaciones de $(L,l)$.
+
+\paragraph{b) Verificación exhaustiva del modelo general.} La regla general depende de 20
+variables ($G_1\ldots G_9$, $g_1\ldots g_9$, $L$, $l$), generando
+$2^{20}=1\,048\,576$ combinaciones (el anteproyecto estimaba solo las $2^{10}$ del usuario). El
+\emph{script} \cod{verificacion_codigo_vs_modelo.py} compara \cod{recomendar_general} contra
+una referencia escrita con \cmd{any(...) and (L == l)}: se obtuvieron 0 discrepancias en las
+$1\,048\,576$ asignaciones y $484\,922$ casos positivos ($\approx46{,}2$\,\%), coincidiendo con
+el valor teórico $2(4^9-3^9)$ de la Proposición~2.1. Las Reglas 1 a 5 también coincidieron
+íntegramente con su referencia.
+
+\paragraph{c) Verificación exhaustiva del catálogo reducido y del menú.} El \emph{script}
+\cod{verificacion_catalogo_reducido.py} compara las fórmulas de \cod{CATALOGO} en las
+$2^4=16$ interpretaciones de $(a,c,t,m)$ contra un oráculo en Python nativo, obteniendo 0
+discrepancias. Asimismo, \cod{verificacion_menu_vs_modelo.py} recorre los $2^9\cdot2=1\,024$
+perfiles de usuario frente a las 18 películas ($18\,432$ evaluaciones) contrastando con la
+Definición 2 del anteproyecto: 0 discrepancias y 0 pares que contradigan la regla general.
+
+\subsection{Cobertura alcanzada}
+
+La cobertura de líneas se midió con \cmd{python -m pytest} \cmd{--cov=src} \cmd{--cov-report=term-missing}.
+En la línea base documentada con las capturas \cod{docs/final/evidencia_cobertura.png} y
+\cod{docs/final/evidencia_pruebas.png}, las 112 pruebas cubrieron al 100\,\% las 66 sentencias
+del núcleo algorítmico inicial y las 192 de \cod{src/main.py} (258 sentencias en total). Con la
+posterior integración de los cinco módulos de Unidad 4 e interfaz web (\cod{reglas_texto.py},
+\cod{algebra_reglas.py}, \cod{propiedades_algebra.py}, \cod{api.py} y \cod{app.py}), que
+aportan 215 sentencias y 50 pruebas adicionales, el paquete \cod{src/} alcanza 473 sentencias
+ejecutables y 162 pruebas aprobadas, todas al 100\,\% de cobertura de líneas (excluyendo el
+bloque de arranque \cmd{pragma: no cover} de \cod{src/main.py}), superando ampliamente la meta
+del 70\,\% fijada en el objetivo específico 5. La Tabla~\ref{tab:cobertura} detalla estos
+resultados.
+
+\begin{table}[!htbp]
+\centering
+\small\setstretch{1.05}\renewcommand{\arraystretch}{1.15}
+\caption[Cobertura de pruebas por módulo de src/]{Cobertura de pruebas por módulo de \cod{src/}}\label{tab:cobertura}
+\begin{tabular}{|L{7.6cm}|c|c|c|}
+\hline \textbf{Módulo / Bloque} & \textbf{Sentencias} & \textbf{Sin cubrir} & \textbf{Cobertura}\\ \hline
+\cod{logica.py} & 10 & 0 & 100\,\%\\ \hline
+\cod{tabla_verdad.py} & 15 & 0 & 100\,\%\\ \hline
+\cod{algebra_booleana.py} & 4 & 0 & 100\,\%\\ \hline
+\cod{modelo_general.py} & 28 & 0 & 100\,\%\\ \hline
+\cod{peliculas.py} & 2 & 0 & 100\,\%\\ \hline
+\cod{recomendador.py} & 7 & 0 & 100\,\%\\ \hline
+Subtotal núcleo algorítmico base & 66 & 0 & 100\,\%\\ \hline
+\cod{src/main.py} (menú de consola) & 192 & 0 & 100\,\%\\ \hline
+Subtotal capturas de línea base (112 pruebas) & 258 & 0 & 100\,\%\\ \hline
+Módulos U4 y web (\cod{reglas_texto.py}, \cod{algebra_reglas.py},
+\cod{propiedades_algebra.py}, \cod{api.py}, \cod{app.py}) & 215 & 0 & 100\,\%\\ \hline
+Total final de \cod{src/} (12 módulos, 162 pruebas) & 473 & 0 & 100\,\%\\ \hline
+\end{tabular}
+\end{table}
+
+\subsection{Errores detectados y correcciones}
+
+Durante la verificación se detectaron dos defectos heredados de la especificación del
+anteproyecto, resumidos en la Tabla~\ref{tab:errores}. Ambos fueron corregidos y validados
+mediante pruebas de regresión.
+
+\begin{table}[!htbp]
+\centering
+\footnotesize\setstretch{1.05}\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.15}
+\caption{Errores detectados durante la verificación}\label{tab:errores}
+\begin{tabular}{|L{0.8cm}|L{4.2cm}|L{2.0cm}|L{4.3cm}|L{1.7cm}|}
+\hline \textbf{N.º} & \textbf{Error detectado} & \textbf{Caso que lo reveló} & \textbf{Corrección} & \textbf{Commit}\\ \hline
+1 & Las Reglas 4 y 5 del anteproyecto no incluían la condición $L\leftrightarrow l$. Se cumplían
+con $L\neq l$ y contradecían la regla general en $32\,768$ asignaciones cada una. & CP-07 &
+Se agregó \cmd{bicond(L, l)} a ambas reglas, garantizando que toda regla específica implica
+$\Recomendar(x)$. & \texttt{5ecd372}\\ \hline
+2 & El anteproyecto estimaba $2^{10}=1\,024$ combinaciones; la regla general tiene 20
+variables ($2^{20}$). & Sección 5.3\,b & Se enumeró el espacio completo de $2^{20}$
+asignaciones. & \texttt{5ecd372}\\ \hline
+\end{tabular}
+\end{table}
+
+% =====================================================================
+%  6. RESULTADOS Y ANÁLISIS
+% =====================================================================
+\section{Resultados y análisis}\label{sec:resultados}
+
+Los resultados provienen de los \emph{scripts} reproducibles del repositorio
+(\cod{verificacion_codigo_vs_modelo.py}, \cod{verificacion_catalogo_reducido.py},
+\cod{experimentos_seccion6.py} y \cod{pytest}). Las mediciones de tiempo se ejecutaron con
+Python 3.14.0 en Windows AMD64 usando \cmd{time.perf_counter()} y reportando la mediana de 7
+ejecuciones (3 para $n=10^6$). El sistema maneja el catálogo reducido de 9 películas sobre
+$(a,c,t,m)$ y el completo de 18 películas del menú sobre géneros y duración.
+
+\subsection{Verificación del modelo general}
+
+La regla general~\eqref{eq:regla} depende de 20 variables; la Tabla~\ref{tab:exhaustiva}
+presenta los resultados de su evaluación exhaustiva sobre las $2^{20}$ asignaciones.
+
+\begin{table}[!htbp]
+\centering
+\small\setstretch{1.05}\renewcommand{\arraystretch}{1.2}
+\caption{Verificación exhaustiva de las $2^{20}$ asignaciones}\label{tab:exhaustiva}
+\begin{tabular}{|L{9.0cm}|r|}
+\hline \textbf{Indicador} & \textbf{Resultado}\\ \hline
+Asignaciones evaluadas & $1\,048\,576$\\ \hline
+Discrepancias código vs. referencia & 0\\ \hline
+Asignaciones con $\Recomendar(x)=V$ & $484\,922$ ($46{,}2$\,\%)\\ \hline
+Valor teórico $2(4^9-3^9)$ & $484\,922$\\ \hline
+Discrepancias en las Reglas 1 a 5 & 0 en cada una\\ \hline
+Reglas que se cumplen sin implicar $\Recomendar(x)$ & 0\\ \hline
+Tiempo total & $9{,}7$ s\\ \hline
+\end{tabular}
+\end{table}
+
+El conteo observado coincide exactamente con el cálculo de la Proposición~2.1
+($2\cdot242\,461=484\,922$). Además, ninguna regla específica se activa sin que se cumpla la
+regla general ($S_k\Rightarrow\Recomendar(x)$), confirmando la corrección de las Reglas 4 y 5.
+
+\subsection{Resultados del catálogo reducido}
+
+En el catálogo reducido de 9 películas sobre $(a,c,t,m)$, las $2^4=16$ interpretaciones
+coincidieron íntegramente con el oráculo independiente (0 discrepancias). La
+Tabla~\ref{tab:frecuencia} muestra la frecuencia de recomendación de cada título.
+
+\begin{table}[!htbp]
+\centering
+\small\setstretch{1.05}\renewcommand{\arraystretch}{1.2}
+\caption{Frecuencia con que se recomienda cada película (16 interpretaciones)}\label{tab:frecuencia}
+\begin{tabular}{|l|l|c|r|}
+\hline \textbf{Película} & \textbf{Fórmula} & \textbf{Veces} & \textbf{Proporción}\\ \hline
+\emph{Interstellar} & $c$ & 8 & 50\,\%\\ \hline
+\emph{Coco} & $\lnot t$ & 8 & 50\,\%\\ \hline
+\emph{Shrek} & $\lnot t$ & 8 & 50\,\%\\ \hline
+\emph{Matrix} & $(a\lor c)\land m$ & 6 & 37,5\,\%\\ \hline
+\emph{Toy Story} & $\lnot t\land\lnot m$ & 4 & 25\,\%\\ \hline
+\emph{El Conjuro} & $t\land m$ & 4 & 25\,\%\\ \hline
+\emph{Avengers} & $a\land c$ & 4 & 25\,\%\\ \hline
+\emph{John Wick} & $a\land m$ & 4 & 25\,\%\\ \hline
+\emph{Alien} & $c\land t\land m$ & 2 & 12,5\,\%\\ \hline
+\end{tabular}
+\end{table}
+
+Se registran 48 recomendaciones acumuladas en las 16 filas (3 películas por interpretación en
+promedio), confirmando tres propiedades lógicas:
+\begin{itemize}
+  \item \textbf{Equivalencia:} \emph{Coco} y \emph{Shrek} comparten la fórmula $\lnot t$, por
+        lo que siempre aparecen juntas y el sistema no las distingue.
+  \item \textbf{Implicación:} \emph{Alien} ($c\land t\land m$) implica \emph{Interstellar}
+        ($c$) por la ley $p\land q\land r\Rightarrow p$.
+  \item \textbf{Distributividad:} \emph{Matrix}, $(a\lor c)\land m$, es equivalente a
+        $(a\land m)\lor(c\land m)$ en las 16 interpretaciones.
+\end{itemize}
+
+En $(a,c,t,m)=(\cdot,F,V,F)$ ---es decir, tanto $(V,F,V,F)$ como $(F,F,V,F)$, menor de edad
+que tolera el terror y no prefiere ciencia ficción--- no se recomienda ninguna película al no
+satisfacerse ninguna fórmula.
+
+\subsection{Álgebra de Boole y pruebas automáticas}
+
+Como $\{V,F\}$ es finito, las ocho propiedades del anillo booleano se verificaron
+exhaustivamente: conmutatividad, asociatividad, neutro $F$ e inverso propio de $\oplus$;
+asociatividad, distributividad sobre $\oplus$, idempotencia y neutro $V$ de $\land$. Se
+evaluaron 36 casos sin ningún fallo, comprobando que $(\{V,F\},\oplus,\land)$ es un anillo
+booleano.
+
+Al cierre, \cod{pytest} ejecuta 162 pruebas aprobadas con 473 sentencias ejecutables en los
+doce módulos de \cod{src/} y 0 sin cubrir (100\,\% de cobertura, frente al mínimo del 70\,\%
+del objetivo específico 5, superándolo en 30 puntos porcentuales).
+
+\subsection{Rendimiento}
+
+Para medir la escalabilidad del Algoritmo 3.4 se construyeron catálogos sintéticos de $n$
+películas repitiendo cíclicamente las 9 reglas reales con la entrada
+$(a,c,t,m)=(V,F,F,V)$. Los resultados numéricos se recogen en la Tabla~\ref{tab:rendimiento} y
+se grafican en la Figura~\ref{fig:rendimiento}.
+
+\begin{table}[!htbp]
+\centering
+\small\setstretch{1.05}\renewcommand{\arraystretch}{1.2}
+\caption[Tiempo de recomendar\_peliculas() según el tamaño del catálogo]{Tiempo de \cmd{recomendar_peliculas()} según el tamaño del catálogo}\label{tab:rendimiento}
+\begin{tabular}{|r|r|r|r|}
+\hline $n$ & \textbf{Tiempo (ms)} & \textbf{ns por película} & \textbf{Recomendadas}\\ \hline
+$100$ & $0{,}014$ & $138{,}0$ & $45$\\ \hline
+$1\,000$ & $0{,}124$ & $124{,}3$ & $445$\\ \hline
+$10\,000$ & $1{,}298$ & $129{,}8$ & $4\,445$\\ \hline
+$100\,000$ & $11{,}164$ & $111{,}6$ & $44\,445$\\ \hline
+$1\,000\,000$ & $121{,}676$ & $121{,}7$ & $444\,445$\\ \hline
+\end{tabular}
+\end{table}
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.50\textwidth, height=5.6cm,
+  xmode=log, ymode=log,
+  title={\scriptsize\bfseries Tiempo vs. $n$ (pendiente log-log $=0{,}984$)},
+  xlabel={\scriptsize Tamaño del catálogo $n$},
+  ylabel={\scriptsize Tiempo (s)},
+  tick label style={font=\tiny},
+  label style={font=\scriptsize},
+  legend style={font=\tiny, at={(0.03,0.97)}, anchor=north west},
+  grid=major, grid style={gray!30},
+  ymin=1e-5, ymax=2e-1, xmin=80, xmax=1.3e6,
+]
+\addplot[blue!70!black, thick, mark=*, mark size=1.5pt] coordinates {
+  (100,0.000014) (1000,0.000124) (10000,0.001298) (100000,0.011164) (1000000,0.121676)};
+\addlegendentry{Medido}
+\addplot[orange, dashed, thick, domain=100:1000000] {1.4e-7*x};
+\addlegendentry{Referencia $O(n)$}
+\end{axis}
+\end{tikzpicture}\hfill
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.50\textwidth, height=5.6cm,
+  xmode=log,
+  title={\scriptsize\bfseries Tiempo por película (ns)},
+  xlabel={\scriptsize Tamaño del catálogo $n$},
+  ylabel={\scriptsize ns por película},
+  tick label style={font=\tiny},
+  label style={font=\scriptsize},
+  grid=major, grid style={gray!30},
+  ymin=0, ymax=150, xmin=80, xmax=1.3e6,
+]
+\addplot[blue!70!black, thick, mark=square*, mark size=1.5pt] coordinates {
+  (100,138.0) (1000,124.3) (10000,129.8) (100000,111.6) (1000000,121.7)};
+\end{axis}
+\end{tikzpicture}
+\caption{Tiempo de recomendación según el tamaño del catálogo.}\label{fig:rendimiento}
+\end{figure}
+
+La pendiente log-log fue $0{,}984$ y el costo unitario se mantuvo entre 112 y 138 ns por
+película a lo largo de cuatro órdenes de magnitud sin tendencia creciente, lo que concuerda
+con la complejidad $\Theta(n)$ del Algoritmo 3.4 (la variación de $\pm10$\,\% corresponde a
+ruido normal del intérprete). En contraste, la verificación exhaustiva de $2^{20}$
+asignaciones tardó $9{,}7$ s ($\approx9\,\mu$s por asignación); al duplicarse las filas por
+cada variable nueva, una extrapolación lineal sobre ese costo da cerca de 5 min para 25
+variables y unas $2{,}8$ h para 30 variables (estimación, no medición).
+
+\subsection{Casos extremos}
+
+La Tabla~\ref{tab:extremos} sintetiza el comportamiento del sistema ante casos de borde
+matemáticamente significativos.
+
+\begingroup\footnotesize\setstretch{1.05}\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.15}
+\begin{longtable}{|L{2.8cm}|L{3.4cm}|L{4.2cm}|L{3.9cm}|}
+\caption{Casos extremos matemáticamente significativos}\label{tab:extremos}\\
+\hline \textbf{Caso} & \textbf{Entrada} & \textbf{Resultado} & \textbf{Interpretación}\\ \hline
+\endfirsthead
+\hline \textbf{Caso} & \textbf{Entrada} & \textbf{Resultado} & \textbf{Interpretación}\\ \hline
+\endhead
+\hline
+\endfoot
+Ningún género & Todas las $G_i=F$ & Lista vacía con $L=V$ y $L=F$ & Conjunción con disyunción
+vacía ($F$)\\ \hline
+Frontera de duración & 120 min y 121 min & 120 no es larga; 121 sí & Corte exacto en
+$\Larga(x)$\\ \hline
+Sin recomendación & $(\cdot,F,V,F)$ & 0 películas & Ninguna fórmula es $V$\\ \hline
+Máxima coincidencia & $(V,V,V,V)$ & 6 películas & Máximo en las 16 interpretaciones\\ \hline
+Reglas simultáneas & $G=g=\{1,2\}$ & Reglas 1 y 4 con $L=l=V$; 2 y 4 con $L=l=F$ & Reglas 1 y 2
+excluyentes ($L$ y $\lnot L$)\\ \hline
+Entradas inválidas & Vectores de longitud 8 & \texttt{ValueError} & Rechaza entradas fuera del
+dominio\\ \hline
+Catálogo grande & $n=10^6$ & $121{,}7$ ms & Escala lineal $\Theta(n)$\\ \hline
+\end{longtable}
+\endgroup
+
+\subsection{Análisis crítico}
+
+\paragraph{Propiedades demostradas.} Las verificaciones sobre dominios finitos ($2^{20}$
+asignaciones del modelo general, 16 interpretaciones del catálogo reducido y 36 casos del
+anillo booleano) arrojaron cero discrepancias, constituyendo comprobaciones completas y no
+muestreos. La coincidencia exacta entre $484\,922$ observado y $2(4^9-3^9)$ confirma la
+fidelidad del código.
+
+\paragraph{Alcance de la cobertura.} El 100\,\% medido corresponde a cobertura de líneas, no
+de ramas, y excluye el bloque de arranque de \cod{main.py}. Una línea ejecutada no implica
+ausencia de error lógico: el defecto de las Reglas 4 y 5 ($32\,768$ contradicciones cada una)
+lo reveló la comparación formal, no la métrica de cobertura.
+
+\paragraph{Regla permisiva.} El 46,2\,\% del espacio total produce recomendación positiva, por
+lo que el modelo discrimina poco cuando el usuario marca múltiples géneros.
+
+\paragraph{Limitación del catálogo reducido.} La equivalencia entre \emph{Coco} y \emph{Shrek}
+y la existencia de perfiles sin resultados derivan directamente de restringir el catálogo
+reducido a cuatro variables booleanas (Sección 1.5).
+
+\paragraph{Validez del experimento de rendimiento.} El ensayo mide evaluación en memoria sobre
+datos sintéticos; aunque los tiempos absolutos dependen del equipo, la tendencia lineal
+$\Theta(n)$ (pendiente $0{,}984$) y el crecimiento exponencial $\Theta(2^v\cdot|\varphi|)$ de
+las tablas completas son estructuralmente transferibles.
+
+% =====================================================================
+%  7. CONCLUSIONES Y TRABAJO FUTURO
+% =====================================================================
+\section{Conclusiones y trabajo futuro}
+
+\subsection{Conclusiones}\label{sec:conclusiones}
+
+A continuación se contrasta cada objetivo específico planteado en la Sección 1.3 con los
+resultados obtenidos:
+\begin{enumerate}
+  \item \textbf{Objetivo específico 1 --- Representación formal (Cumplido).} La modelización
+        de las preferencias del usuario y los atributos de las películas mediante variables
+        proposicionales, conectores lógicos y predicados sobre dominios finitos permitió
+        construir un sistema de recomendación transparente y determinista, demostrando la
+        aplicabilidad de la lógica proposicional y de predicados a decisiones cotidianas.
+  \item \textbf{Objetivo específico 2 --- Validez y consistencia de reglas (Cumplido).} La
+        evaluación exhaustiva de las tablas de verdad comprobó las $1\,048\,576$ asignaciones
+        del modelo general y las 16 interpretaciones del catálogo reducido sin discrepancias
+        finales, permitiendo detectar y corregir oportunamente la omisión de $L\leftrightarrow l$
+        en las Reglas 4 y 5.
+  \item \textbf{Objetivo específico 3 --- Integración de la Unidad 4 (Cumplido).} La
+        implementación del anillo booleano $(\{F,V\},\triangle,\land)$ y la traducción
+        algebraica de reglas validaron las ocho propiedades del anillo en 36 casos sin
+        errores, probando la equivalencia computacional entre el formalismo algebraico y el
+        evaluador lógico.
+  \item \textbf{Objetivo específico 4 --- Desarrollo modular en Python (Cumplido).} La
+        arquitectura por capas en 12 módulos independientes (\cod{logica.py},
+        \cod{peliculas.py}, \cod{tabla_verdad.py}, \cod{algebra_booleana.py},
+        \cod{modelo_general.py}, \cod{algebra_reglas.py}, entre otros) integrados con consola
+        e interfaz web facilitó el mantenimiento, la legibilidad directa respecto al modelo
+        matemático y el escalamiento lineal $\Theta(n)$.
+  \item \textbf{Objetivo específico 5 --- Pruebas automatizadas y cobertura (Cumplido).} El
+        banco de 162 pruebas automatizadas alcanzó un 100\,\% de cobertura de líneas sobre las
+        473 sentencias de \cod{src/}, superando la meta mínima del 70\,\% y complementándose
+        con \emph{scripts} de verificación exhaustiva para garantizar corrección semántica.
+\end{enumerate}
+
+\subsection{Reflexión crítica sobre las limitaciones}
+
+Pese a haberse cumplido todos los objetivos, persisten limitaciones inherentes al diseño
+adoptado. En primer lugar, los catálogos manejados (9 títulos en el modelo reducido y 18 en el
+completo) son pequeños frente a las bibliotecas comerciales. En segundo lugar, las variables
+booleanas solo capturan aceptación o rechazo binario sin ponderar grados de interés, lo que
+ocasiona colisiones de equivalencia como ocurre entre \emph{Coco} y \emph{Shrek}. En tercer
+lugar, la verificación por tablas completas crece exponencialmente
+($2^{20}=1\,048\,576$ filas), volviéndose inviable si se incorporan muchos atributos
+adicionales. Finalmente, al carecer de aprendizaje automático o conexión a servicios de
+\emph{streaming}, las recomendaciones dependen estrictamente de reglas estáticas definidas
+manualmente.
+
+\subsection{Trabajo futuro}
+
+Se proponen tres líneas concretas y justificadas de ampliación:
+\begin{enumerate}
+  \item \textbf{Preferencias ponderadas o lógica difusa.} Sustituir los valores
+        estrictamente binarios por grados de pertenencia en $[0,1]$ para distinguir matices
+        de preferencia por género y evitar recomendaciones idénticas para títulos distintos.
+  \item \textbf{Verificación simbólica mediante solucionadores SAT/SMT.} Reemplazar la
+        enumeración exhaustiva $O(2^v)$ por métodos simbólicos (SAT/SMT) para comprobar la
+        consistencia e implicación $S_j\to R$ cuando el número de atributos y reglas aumente
+        significativamente.
+  \item \textbf{Ampliación del catálogo, cobertura de ramas y verificador integrado.}
+        Incorporar nuevos metadatos y títulos al catálogo, extender la métrica de pruebas
+        hacia cobertura de ramas y añadir en la aplicación un verificador en tiempo de
+        ejecución que alerte inconsistencias al registrar nuevas reglas.
+\end{enumerate}
+
+% =====================================================================
+%  8. REFERENCIAS (APA, orden alfabético)
+% =====================================================================
+% =====================================================================
+% REFERENCIAS 
+% =====================================================================
+
+\section{Referencias}
+
+\begingroup
+\small
+\setstretch{1.5}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0pt}
+
+\newcommand{\referencia}[1]{%
+    \par
+    \hangindent=1.27cm
+    \hangafter=1
+    #1\par
+}
+
+\referencia{Arriondo, R., Bottazzi, C., Costarelli, S., D'Elía, J., Dalcin, L., Galizzi, D.,
+Giménez, J. M., Olivera, J., Novara, P., Paz, R., Prigioni, J., Pucheta, M., Rojas Fredini, P. S.,
+Romeo, L., Sánchez, I., Saurin, L., Storti, M., Tessi, G., Vidocevich, J. P., y Yera Moreno, R.
+(2025). \textit{Algoritmos y estructuras de datos} (versión aed-2.0.5-1780-g27b33e33) [Apuntes de
+cátedra]. Facultad de Ingeniería y Ciencias Hídricas, Universidad Nacional del Litoral; Centro de
+Investigación de Métodos Computacionales. \url{http://www.cimec.org.ar/aed}}
+
+\referencia{Chen, K., y Sun, S. (2021). Knowledge-based conversational recommender systems
+enhanced by dialogue policy learning. En \textit{Proceedings of the 10th International Joint
+Conference on Knowledge Graphs (IJCKG'21)} (pp. 10--18). ACM.
+\url{https://doi.org/10.1145/3502223.3502225}}
+
+\referencia{Chicaiza, J., y Valdiviezo-Diaz, P. (2021). A comprehensive survey of knowledge
+graph-based recommender systems: Technologies, development, and contributions.
+\textit{Information}, \textit{12}(6), Artículo 232. \url{https://doi.org/10.3390/info12060232}}
+
+\referencia{Epp, S. S. (2012). \textit{Matemáticas discretas con aplicaciones} (4.ª ed.). Cengage
+Learning.}
+
+\referencia{Gallian, J. A. (2010). \textit{Contemporary abstract algebra} (7.ª ed.). Brooks/Cole,
+Cengage Learning.}
+
+\referencia{Johnsonbaugh, R. (2005). \textit{Matemáticas discretas} (6.ª ed.). Pearson Educación.}
+
+\referencia{Nielsen. (2025, 5 de noviembre). \textit{New Gracenote report highlights impact of
+ineffective content discovery on consumer happiness with streaming}.}
+
+\referencia{Sommerville, I. (2011). \textit{Ingeniería de software} (9.ª ed.; V. Campos Olguín,
+Trad.). Pearson Educación.}
+
+\referencia{UserTesting. (2024, 18 de diciembre). \textit{Lost in the stream: Survey finds Americans
+waste nearly five days a year just deciding what to watch}.}
+
+\referencia{Uta, M., Felfernig, A., Le, V.-M., Tran, T. N. T., Garber, D., Lubos, S., y Burgstaller,
+T. (2024). Knowledge-based recommender systems: Overview and research directions.
+\textit{Frontiers in Big Data}, \textit{7}, Artículo 1304439.
+\url{https://doi.org/10.3389/fdata.2024.1304439}}
+
+\endgroup
+% =====================================================================
+%  9. ARTÍCULO TÉCNICO, REPRODUCIBILIDAD Y FORMATO
+% =====================================================================
+
+\section{Artículo técnico, reproducibilidad y formato}
+
+\subsection{Reproducibilidad, archivo LEEME (README.md) y coherencia documental}
+
+El proyecto garantiza su reproducibilidad mediante el repositorio público
+\url{https://github.com/Mcrevovler/sistema-recomendacion-peliculas}, organizado con la
+estructura mínima exigida (\cod{/src}, \cod{/tests}, \cod{/docs} y \cod{README.md}). El archivo
+\cod{README.md} documenta el propósito del sistema, la base matemática discreta, las
+dependencias (Flask y gunicorn en \cod{requirements.txt}), los comandos de ejecución de la
+aplicación de consola (\cmd{python -m src.main}) y web, los \emph{scripts} de verificación
+exhaustiva desde la raíz del proyecto (\cod{verificacion_codigo_vs_modelo.py},
+\cod{verificacion_catalogo_reducido.py}, \cod{verificacion_menu_vs_modelo.py} y
+\cod{experimentos_seccion6.py}) y el comando único de pruebas (\cmd{python -m pytest}). Todas
+las cifras del presente informe mantienen coherencia transversal: 12 módulos en \cod{src/}, 473
+sentencias ejecutables, 162 pruebas automatizadas con 100\,\% de cobertura de líneas, 9
+títulos en el catálogo reducido, 18 títulos en el catálogo general, $1\,048\,576$ valuaciones
+evaluadas ($484\,922$ recomendadas), 36 casos verificados del anillo booleano, 47
+\emph{commits} y 12 \emph{pull requests} integrados.
+% =====================================================================
+%  10. ANEXOS
+% =====================================================================
+\clearpage
+\section{Anexos}
+
+\subsection*{ANEXO C. MATRIZ DE ATENCIÓN DE OBSERVACIONES}
+\addcontentsline{toc}{subsection}{ANEXO C. Matriz de atención de observaciones}
+
+\emph{Nota del instructivo:} Se entrega en la clase 21 y se incluye como primer anexo del
+informe final. Debe listarse una fila por cada observación del acta de calificación de la
+Fase 1, sin omitir ninguna.
+
+\begingroup\footnotesize\setstretch{1.05}\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.2}
+\begin{center}
+\begin{tabular}{|L{0.8cm}|L{3.6cm}|L{4.2cm}|L{2.4cm}|L{2.6cm}|}
+\hline \textbf{N.º} & \textbf{Observación recibida} & \textbf{Acción tomada} &
+\textbf{Sección modificada} & \textbf{Verificado por}\\ \hline
+1 & No se registraron observaciones en el acta de calificación de la Fase 1. & Se revisó la
+plataforma Moodle para confirmar que no se recibieron observaciones para atender. & No aplica &
+Integrantes del grupo\\ \hline
+\end{tabular}
+\end{center}
+\endgroup
+
+Si el grupo no comparte una observación, puede indicarlo en la columna de acción con su
+argumento técnico; una discrepancia bien fundamentada no se penaliza, pero el silencio sí.
+
+\subsection*{ANEXO A. COEVALUACIÓN Y FACTOR DE AJUSTE}
+\addcontentsline{toc}{subsection}{ANEXO A. Coevaluación y factor de ajuste}
+
+Cada integrante califica a sus compañeros y a sí mismo de 1 (nunca) a 4 (siempre) en los cinco
+criterios. El formato se entrega firmado junto con el informe final.
+
+\begingroup\footnotesize\setstretch{1.0}\setlength{\tabcolsep}{2.5pt}\renewcommand{\arraystretch}{1.2}
+\begin{center}
+\begin{tabular}{|L{3.6cm}|C{1.65cm}|C{1.65cm}|C{1.65cm}|C{1.65cm}|C{1.65cm}|C{1.65cm}|}
+\hline
+\textbf{Criterio} & \textbf{Integr. 1 Sofía Paredes} & \textbf{Integr. 2 Derek Molina} &
+\textbf{Integr. 3 Bianca Yumisaca} & \textbf{Integr. 4 María J. Miranda} &
+\textbf{Integr. 5 Zulay Luisa} & \textbf{Integr. 6 Fernanda Cepeda}\\ \hline
+Asistió y participó en las reuniones del grupo & 4 & 4 & 4 & 4 & 4 & 4\\ \hline
+Cumplió las tareas asignadas en el plazo acordado & 3 & 3 & 3 & 3 & 3 & 3\\ \hline
+Aportó al desarrollo matemático y a la simulación & 4 & 4 & 4 & 4 & 4 & 4\\ \hline
+Contribuyó a la redacción y a la revisión del documento & 4 & 4 & 4 & 4 & 4 & 4\\ \hline
+Puede explicar y defender el trabajo completo & 3 & 3 & 3 & 3 & 4 & 3\\ \hline
+\textbf{Total (sobre 20)} & 18 & 18 & 18 & 18 & 19 & 18\\ \hline
+\end{tabular}
+\end{center}
+\endgroup
+
+\vspace{4pt}
+\begingroup\setstretch{1.0}
+\begin{tabularx}{\textwidth}{XX}
+Firma: Sofía Paredes & Firma: Derek Molina\\[0.9cm]
+Firma: Fernanda Cepeda & Firma: Zulay Luisa\\[0.9cm]
+Firma: María José Miranda & Firma: Bianca Yumisaca\\
+\end{tabularx}
+\endgroup
+
+\subsection*{ANEXO B. DECLARACIÓN DE USO DE HERRAMIENTAS DE IA}
+\addcontentsline{toc}{subsection}{ANEXO B. Declaración de uso de herramientas de IA}
+
+\begingroup\footnotesize\setstretch{1.05}\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.2}
+\begin{center}
+\begin{tabular}{|L{1.8cm}|L{2.8cm}|L{4.7cm}|L{4.5cm}|}
+\hline \textbf{Herramienta} & \textbf{Sección o archivo donde se usó} & \textbf{Propósito} &
+\textbf{Cómo se verificó el resultado}\\ \hline
+Claude & Informe final & Corregir errores ortográficos, mejorar algunas frases y hacer que la
+redacción fuera más clara y comprensible. & Los integrantes revisaron las correcciones y
+comprobaron que se mantuviera el sentido original de la información.\\ \hline
+Claude & Anexos del proyecto & Ayudar a organizar la información y dar formato a las tablas
+para presentar los resultados de manera ordenada. & Se revisó que las tablas coincidieran con
+las presentadas en la guía.\\ \hline
+ChatGPT & \cod{README.md} & Consultar cómo explicar los comandos necesarios para ejecutar el
+proyecto desde Git Bash. & Se ejecutaron los comandos y se comprobó que la aplicación iniciara
+correctamente.\\ \hline
+ChatGPT & Aplicación web y despliegue en Render & Consultar cómo configurar la aplicación para
+publicarla y cómo obtener el enlace para acceder desde un navegador. & Se comprobó primero el
+funcionamiento de la página en el entorno local y se revisó la configuración del servicio de
+despliegue.\\ \hline
+\end{tabular}
+\end{center}
+\endgroup
+
+$\square$ Declaramos que no utilizamos herramientas de inteligencia artificial generativa en
+este trabajo.
+
+Declaramos que la información anterior es verídica y que todos los integrantes comprendemos y
+podemos explicar el contenido entregado, incluidos los desarrollos matemáticos y el código.
+
+\vspace{4pt}
+\begingroup\setstretch{1.0}
+\begin{tabularx}{\textwidth}{XX}
+Firma: Sofía Paredes & Firma: Derek Molina\\[0.9cm]
+Firma: Fernanda Cepeda & Firma: Zulay Luisa\\[0.9cm]
+Firma: María José Miranda & Firma: Bianca Yumisaca\\
+\end{tabularx}
+\endgroup
+
+\subsection*{ANEXO D. MANUAL BREVE DE INSTALACIÓN, EJECUCIÓN Y EVIDENCIAS DEL REPOSITORIO}
+\addcontentsline{toc}{subsection}{ANEXO D. Manual breve de instalación, ejecución y evidencias}
+
+\textbf{1. Requisitos e instalación.} El proyecto requiere Python 3 y las dependencias
+declaradas en \cod{requirements.txt} (Flask y gunicorn). Desde la raíz del repositorio
+(\url{https://github.com/Mcrevovler/sistema-recomendacion-peliculas}) se instalan las
+dependencias y se ejecutan los módulos principales:
+
+\begin{lstlisting}[language={},frame=single,aboveskip=4pt]
+pip install -r requirements.txt
+python -m src.main
+\end{lstlisting}
+
+\textbf{2. Ejecución de pruebas automatizadas, cobertura y \emph{scripts} de verificación.} El
+banco de 162 pruebas y el reporte de cobertura sobre los 12 módulos de \cod{src/} se ejecutan
+con un único comando, complementado por los \emph{scripts} de verificación exhaustiva ubicados
+en la raíz del repositorio:
+
+\begin{lstlisting}[language={},frame=single,aboveskip=4pt]
+python -m pytest
+python -m pytest --cov=src --cov-report=term-missing
+python verificacion_codigo_vs_modelo.py
+python verificacion_catalogo_reducido.py
+python verificacion_menu_vs_modelo.py
+python experimentos_seccion6.py
+\end{lstlisting}
+
+\textbf{3. Evidencias de repositorio y capturas.} Las capturas de ejecución de pruebas,
+cobertura (\cod{docs/final/evidencia_cobertura.png} y \cod{docs/final/evidencia_pruebas.png}) y
+el historial distribuido de 47 \emph{commits} y 12 \emph{pull requests} integrados desde ramas
+\cod{feature/*} se encuentran alojados en el repositorio oficial del grupo.
+
+\end{document}
